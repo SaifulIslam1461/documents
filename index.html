@@ -1,583 +1,2158 @@
+
 <!DOCTYPE html>
-<html lang="bn" class="light">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DocuStudio Pro - Resizable Canva & Document Editor</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d' }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07111e" />
+  <title>SpeakQuest - স্পোকিং চ্যালেঞ্জ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Hind Siliguri for crisp Bengali + English typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+            bengali: ['Hind Siliguri', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#040a14',
+              900: '#07111e',
+              800: '#0d1d33',
+              700: '#152b49',
+              600: '#1e3c64',
+            },
+            emerald: {
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
             }
+          }
         }
-    </script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts for Bengali & Arabic -->
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@300;400;500;600;700&family=Kalpurush&family=Scheherazade+New:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Hind Siliguri', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .font-amiri { font-family: 'Amiri', serif; }
-        .font-scheherazade { font-family: 'Scheherazade New', serif; }
-        .font-kalpurush { font-family: 'Kalpurush', sans-serif; }
-        .font-tiro { font-family: 'Tiro Bangla', serif; }
-        .font-hind { font-family: 'Hind Siliguri', sans-serif; }
-        
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      }
+    };
+  </script>
 
-        .a4-page {
-            width: 100%;
-            max-width: 210mm;
-            min-height: 297mm;
-            margin: 0 auto;
-            background: white;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            box-sizing: border-box;
-            position: relative;
-        }
+  <style>
+    /* Custom Game Animations & Luxury Styling */
+    body {
+      background: radial-gradient(circle at top right, #0d233a 0%, #07111e 45%, #040a14 100%);
+      color: #f8fafc;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        @media (max-width: 768px) {
-            .a4-page {
-                width: 100% !important;
-                min-height: auto !important;
-                padding: 16px !important;
-                margin-top: 10px !important;
-            }
-        }
+    .glass-card {
+      background: rgba(13, 29, 51, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
 
-        .draggable-item {
-            position: absolute;
-            cursor: move;
-            touch-action: none;
-            user-select: none;
-            z-index: 20;
-            min-width: 40px;
-            min-height: 40px;
-            resize: both;
-            overflow: visible;
-        }
+    .emerald-glow {
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    }
 
-        .draggable-item.active {
-            outline: 2px dashed #16a34a;
-        }
+    .gold-glow {
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+    }
 
-        /* Resize Handle Styling */
-        .resize-handle {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            background-color: #16a34a;
-            border: 2px solid white;
-            bottom: -5px;
-            right: -5px;
-            border-radius: 50%;
-            cursor: se-resize;
-            touch-action: none;
-            z-index: 30;
-        }
+    .btn-game {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 10px 0;
-        }
-        td, th {
-            border: 1px solid #cbd5e1;
-            padding: 8px;
-            min-width: 45px;
-            resize: both;
-            overflow: auto;
-        }
+    .word-tile {
+      transition: all 0.16s ease;
+      box-shadow: 0 3px 0 #040a14;
+      user-select: none;
+    }
+    .word-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #040a14;
+    }
 
-        @media print {
-            body * { visibility: hidden; }
-            #documentCanvas, #documentCanvas * { visibility: visible; }
-            #documentCanvas {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100% !important;
-                max-width: none !important;
-                box-shadow: none !important;
-                padding: 15mm !important;
-                margin: 0 !important;
-            }
-            .no-print, button, .draggable-item button, .draggable-item input[type="color"], .resize-handle {
-                display: none !important;
-            }
-            .draggable-item {
-                border: none !important;
-                outline: none !important;
-                box-shadow: none !important;
-            }
-        }
-    </style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .mic-listening {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.32s ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07111e; }
+    ::-webkit-scrollbar-thumb { background: #1e3c64; border-radius: 999px; }
+  </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 h-screen flex flex-col overflow-hidden">
+<body class="flex flex-col min-h-screen selection:bg-emerald-500 selection:text-white">
 
-    <!-- TOP APP BAR -->
-    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2.5 flex items-center justify-between shrink-0 z-30 shadow-sm no-print">
-        <div class="flex items-center space-x-2 overflow-hidden">
-            <button onclick="openMenuModal()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 active:scale-95 transition">
-                <i class="fa-solid fa-bars text-lg"></i>
-            </button>
-            <div class="flex flex-col truncate">
-                <div class="flex items-center space-x-1.5">
-                    <input type="text" id="docTitleInput" value="মাসনূন দোয়া ও সুন্নাত সমূহ" class="font-bold text-sm bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-brand-500 focus:outline-none px-1 truncate w-40 sm:w-56 text-slate-800 dark:text-white">
-                    <span id="saveStatusIndicator" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                </div>
-                <span class="text-[10px] text-slate-400 px-1" id="wordCharCounter">০ শব্দ | ০ অক্ষর</span>
-            </div>
+  <!-- TOP NAVIGATION & GAMIFICATION HUD -->
+  <header class="sticky top-0 z-40 bg-navy-950/90 backdrop-blur-md border-b border-gold-500/20 px-3 py-2.5 sm:px-6">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-lg border border-emerald-400/30 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-comments text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-emerald-200 to-gold-400 bg-clip-text text-transparent">SpeakQuest</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-bengali leading-none">খেলতে খেলতে স্পোকেন ইংলিশ</p>
+        </div>
+      </button>
+
+      <!-- Live Stats Bar -->
+      <div class="flex items-center gap-1.5 sm:gap-3">
+        <!-- Daily Streak -->
+        <div title="ডেইলি স্ট্রিক" class="flex items-center gap-1 bg-navy-800/90 border border-orange-500/30 px-2.5 py-1.5 rounded-xl">
+          <i class="fa-solid fa-fire text-orange-400 text-xs sm:text-sm"></i>
+          <span id="hud-streak" class="text-xs sm:text-sm font-bold text-orange-300">1</span>
         </div>
 
-        <div class="flex items-center space-x-1.5">
-            <button onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-yellow-400 text-sm">
-                <i class="fa-solid fa-moon dark:hidden"></i>
-                <i class="fa-solid fa-sun hidden dark:block"></i>
-            </button>
-            <button onclick="openTemplateModal()" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-medium text-xs rounded-xl flex items-center space-x-1 border border-emerald-200 dark:border-emerald-800 active:scale-95 transition">
-                <i class="fa-solid fa-layer-group text-xs"></i>
-                <span class="hidden xs:inline">টেমপ্লেট</span>
-            </button>
-            <button onclick="triggerPrintPdf()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-medium text-xs rounded-xl flex items-center space-x-1 shadow-sm active:scale-95 transition">
-                <i class="fa-solid fa-file-pdf"></i>
-                <span>PDF তৈরি</span>
-            </button>
+        <!-- XP Points -->
+        <div title="অর্জিত XP" class="flex items-center gap-1 bg-navy-800/90 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+          <i class="fa-solid fa-bolt text-emerald-400 text-xs sm:text-sm"></i>
+          <span id="hud-xp" class="text-xs sm:text-sm font-bold text-emerald-300">0</span>
         </div>
-    </header>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 flex items-center space-x-1 shrink-0 overflow-x-auto no-scrollbar z-20 no-print">
-        <button onclick="switchTab('home')" class="tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-brand-500 text-brand-600 dark:text-brand-400 whitespace-nowrap flex items-center space-x-1.5 transition">
-            <i class="fa-solid fa-pen-nib"></i> <span>হোম & লেখা</span>
+        <!-- Gold Coins -->
+        <div title="গোল্ড কয়েন" class="flex items-center gap-1 bg-navy-800/90 border border-gold-500/30 px-2.5 py-1.5 rounded-xl">
+          <i class="fa-solid fa-coins text-gold-400 text-xs sm:text-sm"></i>
+          <span id="hud-coins" class="text-xs sm:text-sm font-bold text-gold-300">50</span>
+        </div>
+
+        <!-- Hearts / Lives -->
+        <button onclick="openRefillModal()" title="লাইফ রিফিল করুন" class="flex items-center gap-1 bg-navy-800/90 border border-rose-500/30 px-2.5 py-1.5 rounded-xl hover:bg-rose-950/50 transition">
+          <i class="fa-solid fa-heart text-rose-500 text-xs sm:text-sm"></i>
+          <span id="hud-hearts" class="text-xs sm:text-sm font-bold text-rose-300">5</span>
         </button>
-        <button onclick="switchTab('canvas')" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center space-x-1.5 transition">
-            <i class="fa-solid fa-shapes"></i> <span>ক্যানভা ডিজাইন</span>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="সাউন্ড অন/অফ" class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-gold-400 transition">
+          <i id="icon-sound" class="fa-solid fa-volume-high text-sm"></i>
         </button>
-        <button onclick="switchTab('layout')" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center space-x-1.5 transition">
-            <i class="fa-solid fa-file-lines"></i> <span>পেজ লেআউট</span>
+
+        <!-- Voice Test Button -->
+        <button onclick="testFemaleVoice()" title="মেয়ের কণ্ঠে ভয়েস টেস্ট করুন" class="px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center gap-1.5 text-emerald-300 hover:bg-emerald-500/25 transition text-xs font-semibold font-bengali">
+          <i class="fa-solid fa-headset"></i>
+          <span class="hidden md:inline">ভয়েস টেস্ট</span>
         </button>
-        <button onclick="switchTab('table')" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 whitespace-nowrap flex items-center space-x-1.5 transition">
-            <i class="fa-solid fa-table"></i> <span>টেবিল টুলস</span>
-        </button>
-    </nav>
-
-    <!-- TOOLBAR PANELS -->
-    <div id="toolbarPanels" class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 px-3 py-2 shrink-0 z-10 no-print">
-        <!-- HOME PANEL -->
-        <div id="panel-home" class="tool-panel flex items-center space-x-2 overflow-x-auto no-scrollbar py-0.5">
-            <select id="fontFamilySelect" onchange="applyFontFamily(this.value)" class="text-xs bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none shrink-0">
-                <option value="font-hind">হিন্দ সিলিগুড়ি</option>
-                <option value="font-kalpurush">কালপুরুষ</option>
-                <option value="font-tiro">টিরো বাংলা</option>
-                <option value="font-amiri">আমিরি (আরবি)</option>
-                <option value="font-sans">ইন্টার (ইংরেজি)</option>
-            </select>
-            <select id="fontSizeSelect" onchange="applyFontSize(this.value)" class="text-xs bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none shrink-0">
-                <option value="14px">১৪ পিক্সেল</option>
-                <option value="16px" selected>১৬ পিক্সেল</option>
-                <option value="18px">১৮ পিক্সেল</option>
-                <option value="20px">২০ পিক্সেল</option>
-                <option value="24px">২৪ পিক্সেল</option>
-            </select>
-            <div class="h-5 w-[1px] bg-slate-300 dark:bg-slate-600 shrink-0"></div>
-            <button onclick="formatText('bold')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 flex items-center justify-center font-bold text-xs shrink-0 active:scale-95"><i class="fa-solid fa-bold"></i></button>
-            <button onclick="formatText('italic')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 flex items-center justify-center italic text-xs shrink-0 active:scale-95"><i class="fa-solid fa-italic"></i></button>
-            <button onclick="formatText('underline')" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 flex items-center justify-center underline text-xs shrink-0 active:scale-95"><i class="fa-solid fa-underline"></i></button>
-            <div class="h-5 w-[1px] bg-slate-300 dark:bg-slate-600 shrink-0"></div>
-            <button onclick="setTextDirection('rtl')" class="px-2 py-1 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-bold shrink-0">RTL (আরবি)</button>
-            <button onclick="setTextDirection('ltr')" class="px-2 py-1 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-bold shrink-0">LTR (বাংলা)</button>
-        </div>
-
-        <!-- CANVAS SHAPES PANEL -->
-        <div id="panel-canvas" class="tool-panel hidden flex items-center space-x-2 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="addDraggableText()" class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-font text-brand-500"></i> <span>টেক্সট বক্স</span>
-            </button>
-            <button onclick="addDraggableShape('rect')" class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-square text-blue-500"></i> <span>সাধারণ বক্স</span>
-            </button>
-            <button onclick="addDraggableShape('rounded')" class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-square-plus text-emerald-500"></i> <span>কার্ভড বক্স</span>
-            </button>
-            <button onclick="addDraggableShape('circle')" class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-circle text-amber-500"></i> <span>বৃত্ত</span>
-            </button>
-            <button onclick="addDraggableShape('dashed')" class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-border-top-left text-purple-500"></i> <span>ড্যাশড বর্ডার</span>
-            </button>
-            <label class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-medium flex items-center space-x-1 shrink-0 shadow-sm cursor-pointer active:scale-95">
-                <i class="fa-solid fa-image text-rose-500"></i> <span>ছবি আপলোড</span>
-                <input type="file" accept="image/*" onchange="uploadImage(event)" class="hidden">
-            </label>
-        </div>
-
-        <!-- LAYOUT PANEL -->
-        <div id="panel-layout" class="tool-panel hidden flex items-center space-x-3 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="setColumnCount(1)" class="px-2.5 py-1 bg-white dark:bg-slate-700 border border-slate-300 rounded-lg text-xs font-medium">১ কলাম</button>
-            <button onclick="setColumnCount(2)" class="px-2.5 py-1 bg-white dark:bg-slate-700 border border-slate-300 rounded-lg text-xs font-medium">২ কলাম</button>
-            <div class="flex items-center space-x-1 shrink-0">
-                <span class="text-xs text-slate-500">কালার:</span>
-                <input type="color" value="#ffffff" onchange="setPageBackground(this.value)" class="w-6 h-6 rounded border cursor-pointer bg-transparent">
-            </div>
-            <button onclick="addPageBreak()" class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-lg text-xs font-medium shrink-0">+ নতুন পেজ</button>
-        </div>
-
-        <!-- TABLE CUSTOMIZATION PANEL -->
-        <div id="panel-table" class="tool-panel hidden flex items-center space-x-2 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="createCustomTable()" class="px-3 py-1.5 bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center space-x-1 shrink-0 shadow-sm active:scale-95">
-                <i class="fa-solid fa-plus"></i> <span>নতুন টেবিল</span>
-            </button>
-            <div class="h-5 w-[1px] bg-slate-300 shrink-0"></div>
-            <button onclick="addTableRow()" class="px-2.5 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 rounded-xl text-xs font-medium shrink-0">+ রো (Row)</button>
-            <button onclick="addTableColumn()" class="px-2.5 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 rounded-xl text-xs font-medium shrink-0">+ কলাম (Column)</button>
-            <button onclick="deleteTableRow()" class="px-2.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-medium shrink-0">- রো বাদ</button>
-            <button onclick="deleteTableColumn()" class="px-2.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-medium shrink-0">- কলাম বাদ</button>
-        </div>
+      </div>
     </div>
+  </header>
 
-    <!-- MAIN WORKSPACE -->
-    <main id="workspaceContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col items-center relative focus:outline-none pt-6 sm:pt-8">
-        <div id="documentCanvas" class="a4-page p-6 sm:p-12 rounded-xl text-slate-800 transition-all duration-300 shadow-xl my-2">
-            
-            <div class="text-xs text-slate-400 mb-6 pb-2 border-b border-dashed border-slate-200 flex justify-between items-center" contenteditable="true" spellcheck="false">
-                <span>জამეয়া রশীদিয়া, লস্করহাট, ফেনী[span_0](start_span)[span_0](end_span)</span>
-                <span class="font-semibold">মাসনূন দো'আ ও সুন্নাত</span>
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 pb-24">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6 animate-pop">
+      <!-- Rank & Level Progress Banner -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-44 h-44 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-12 w-44 h-44 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 p-0.5 shadow-lg gold-glow shrink-0">
+              <div class="w-full h-full bg-navy-900 rounded-[14px] flex flex-col items-center justify-center">
+                <span class="text-[10px] uppercase font-bold text-gold-400">LVL</span>
+                <span id="dash-level" class="text-2xl font-extrabold text-white leading-none">1</span>
+              </div>
             </div>
-
-            <div id="mainEditorArea" contenteditable="true" spellcheck="false" class="outline-none min-h-[420px] font-hind text-base leading-relaxed space-y-4 pt-2">
-                <h1 class="text-2xl sm:text-3xl font-bold font-hind text-center text-slate-900 border-b pb-2">الأدعية المسنونة - মাসনূন দো'আ সমূহ</h1>
-                <p class="font-amiri text-2xl text-emerald-700 text-center py-2" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-                
-                <div class="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-100 my-3">
-                    <h3 class="font-bold text-emerald-800">১. ইস্তেগফার (৩ বার)[span_1](start_span)[span_1](end_span)</h3>
-                    <p class="font-amiri text-xl text-right my-1" dir="rtl">أَسْتَغْفِرُ اللَّهَ</p>
-                </div>
-
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 my-3">
-                    <h3 class="font-bold text-slate-800">নামাজের সুন্নাত সমূহ[span_2](start_span)[span_2](end_span)</h3>
-                    <p class="text-sm mt-1">দাঁড়ানোর মধ্যে ৩টি সুন্নাত: (১) উভয় পায়ের মাঝখানে চার বা ছয় আঙ্গুল পরিমাণ ফাঁক রাখা। (২) সোজা হইয়া দাঁড়ানো। (৩) ইকামতের সময় উভয় হাতকে ছেড়ে দেওয়া[span_3](start_span)[span_3](end_span)。</p>
-                </div>
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-1">
+                <i class="fa-solid fa-award text-gold-400"></i>
+                <span id="dash-rank">Beginner Explorer</span>
+              </span>
+              <h1 class="text-lg sm:text-xl font-bold text-white font-bengali">স্বাগতম! আজকের স্পোকিং মিশন শুরু করুন</h1>
+              <p class="text-xs sm:text-sm text-slate-300 font-bengali">প্রতিদিন ১০ মিনিট খেলুন এবং ইংরেজিতে কথা বলার জড়তা কাটান।</p>
             </div>
+          </div>
 
-            <div class="mt-12 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center text-xs text-slate-400">
-                <span>পৃষ্ঠা ১</span>
-                <span>কপি বিন্যাস: মোহা. সাইফুল ইসলাম তারেক, ফেনী[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)</span>
+          <!-- Daily Goal Pill -->
+          <div class="bg-navy-950/70 border border-slate-700/70 rounded-2xl p-3.5 sm:min-w-[210px]">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-bengali font-medium">আজকের টার্গেট</span>
+              <span id="dash-daily-text" class="font-bold text-gold-400">0 / 50 XP</span>
             </div>
-
-            <!-- CANVAS DRAGGABLE LAYER -->
-            <div id="canvasElementsLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div class="w-full h-2.5 bg-navy-800 rounded-full overflow-hidden">
+              <div id="dash-daily-bar" class="h-full bg-gradient-to-r from-emerald-500 to-gold-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5 font-bengali" id="dash-next-level-text">পরবর্তী লেভেলের জন্য ১০০ XP প্রয়োজন</p>
+          </div>
         </div>
-    </main>
 
-    <!-- FLOATING ACTION BUTTON (FAB) -->
-    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end space-y-2 no-print">
-        <div id="fabMenu" class="hidden flex flex-col space-y-2 bg-white dark:bg-slate-800 p-2 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700">
-            <button onclick="addDraggableText(); toggleFab();" class="flex items-center space-x-2 px-3 py-2 bg-slate-50 dark:bg-slate-700 rounded-xl text-xs font-medium">
-                <i class="fa-solid fa-font text-brand-500 w-5"></i> <span>টেক্সট বক্স</span>
+        <!-- DIFFICULTY LEVEL SELECTOR (BASIC VS INTERMEDIATE) -->
+        <div class="mt-4 pt-4 border-t border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 relative z-10">
+          <span class="text-xs font-semibold text-slate-300 font-bengali flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders text-gold-400"></i>
+            আপনার শেখার লেভেল বেছে নিন:
+          </span>
+          <div class="grid grid-cols-2 gap-2 bg-navy-950/80 p-1 rounded-xl border border-slate-700/80">
+            <button id="btn-diff-basic" onclick="setDifficulty('basic')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali bg-emerald-500 text-white shadow transition">
+              🌱 বেসিক (একদম সহজ)
             </button>
-            <button onclick="addDraggableShape('rounded'); toggleFab();" class="flex items-center space-x-2 px-3 py-2 bg-slate-50 dark:bg-slate-700 rounded-xl text-xs font-medium">
-                <i class="fa-solid fa-square-plus text-emerald-500 w-5"></i> <span>কার্ভড বক্স</span>
+            <button id="btn-diff-intermediate" onclick="setDifficulty('intermediate')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali text-slate-300 hover:text-white transition">
+              🚀 মাঝারি (স্ট্যান্ডার্ড)
             </button>
-            <button onclick="createCustomTable(); toggleFab();" class="flex items-center space-x-2 px-3 py-2 bg-slate-50 dark:bg-slate-700 rounded-xl text-xs font-medium">
-                <i class="fa-solid fa-table text-purple-500 w-5"></i> <span>নতুন টেবিল</span>
-            </button>
+          </div>
         </div>
-        <button onclick="toggleFab()" class="w-14 h-14 bg-brand-600 hover:bg-brand-700 text-white rounded-full shadow-2xl flex items-center justify-center text-xl active:scale-95 transition-all">
-            <i id="fabIcon" class="fa-solid fa-plus transition-transform duration-300"></i>
+      </div>
+
+      <!-- 4 CORE GAME MODES GRID -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-base sm:text-lg font-bold text-white font-bengali flex items-center gap-2">
+            <i class="fa-solid fa-gamepad text-gold-400"></i>
+            গেম মোড বেছে নিন (4 Learning Modes)
+          </h2>
+          <span class="text-xs text-emerald-400 font-medium">অফলাইন রেডি <i class="fa-solid fa-circle-check ml-0.5"></i></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Mode 1: Roleplay -->
+          <div onclick="startGameMode('roleplay')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-emerald-400/60 transition-all group relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-masks-theater"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+15 XP / রাউন্ড</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-3.5 group-hover:text-emerald-300 transition-colors">1. Roleplay &amp; Situations</h3>
+            <p class="text-xs font-semibold text-gold-400 font-bengali mb-1">বাস্তব পরিস্থিতি ও কথোপকথন</p>
+            <p class="text-xs text-slate-300 font-bengali leading-relaxed">কফি শপ, এয়ারপোর্ট, শপিং বা ইন্টারভিউতে কীভাবে স্বাভাবিক ইংরেজিতে উত্তর দেবেন তা প্র্যাকটিস করুন।</p>
+            <div class="mt-4 flex items-center justify-between text-xs text-emerald-400 font-semibold">
+              <span>খেলতে ট্যাপ করুন</span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- Mode 2: Speed Sentence Builder -->
+          <div onclick="startGameMode('builder')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-gold-400/60 transition-all group relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-puzzle-piece"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-300 border border-gold-500/30">টাইমার চ্যালেঞ্জ</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-3.5 group-hover:text-gold-300 transition-colors">2. Speed Sentence Builder</h3>
+            <p class="text-xs font-semibold text-gold-400 font-bengali mb-1">দ্রুত বাক্য গঠন চ্যালেঞ্জ</p>
+            <p class="text-xs text-slate-300 font-bengali leading-relaxed">গ্রামারের মুখস্থ নিয়ম ছাড়াই এলোমেলো শব্দ সাজিয়ে সময়ের মধ্যে সঠিক স্পোকেন বাক্য তৈরি করুন।</p>
+            <div class="mt-4 flex items-center justify-between text-xs text-gold-400 font-semibold">
+              <span>খেলতে ট্যাপ করুন</span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- Mode 3: Listen & Speak -->
+          <div onclick="startGameMode('speak')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-sky-400/60 transition-all group relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-microphone-lines"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">ভয়েস ও উচ্চারণ</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-3.5 group-hover:text-sky-300 transition-colors">3. Listen &amp; Speak</h3>
+            <p class="text-xs font-semibold text-gold-400 font-bengali mb-1">শুনুন এবং মুখে উচ্চারণ করুন</p>
+            <p class="text-xs text-slate-300 font-bengali leading-relaxed">নেটিভ উচ্চারণ শুনে মাইক্রোফোনে বলুন। মাইক না থাকলে ট্যাপ করেও প্র্যাকটিস করতে পারবেন।</p>
+            <div class="mt-4 flex items-center justify-between text-xs text-sky-400 font-semibold">
+              <span>খেলতে ট্যাপ করুন</span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- Mode 4: Pattern Drill & Mistake Bank -->
+          <div onclick="startGameMode('pattern')" class="glass-card rounded-2xl p-5 cursor-pointer hover:border-purple-400/60 transition-all group relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 text-xl group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <span id="mistake-badge-count" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30">মিস্টেক ব্যাংক: 0</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-3.5 group-hover:text-purple-300 transition-colors">4. Pattern Drill &amp; Review</h3>
+            <p class="text-xs font-semibold text-gold-400 font-bengali mb-1">স্মার্ট প্যাটার্ন ও ভুল সংশোধন</p>
+            <p class="text-xs text-slate-300 font-bengali leading-relaxed">একটি স্পোকেন প্যাটার্ন দিয়ে শত শত বাক্য বানান এবং আগে ভুল করা বাক্যগুলো ঝালাই করে নিন।</p>
+            <div class="mt-4 flex items-center justify-between text-xs text-purple-400 font-semibold">
+              <span>খেলতে ট্যাপ করুন</span>
+              <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Spoken Pattern Tip Card -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-gold-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-gold-400"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> আনলিমিটেড প্র্যাকটিস ইঞ্জিন সক্রিয়</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-white">"I want to + [কাজ]" / "Can you + [কাজ]?"</p>
+          <p class="text-xs text-slate-300 font-bengali">প্রতিবার খেললে অ্যাপটি নিজে থেকেই নতুন নতুন বাক্য তৈরি করবে, যাতে একই প্রশ্ন বারবার না আসে।</p>
+        </div>
+        <button onclick="speakText('I want to learn English.')" class="btn-game shrink-0 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/30 text-gold-300 text-xs font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-volume-high"></i> শুনুন
         </button>
-    </div>
+      </div>
+    </section>
 
-    <!-- MODALS -->
-    <div id="menuModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex justify-start no-print">
-        <div class="bg-white dark:bg-slate-800 w-4/5 max-w-xs h-full shadow-2xl flex flex-col p-5 space-y-6 overflow-y-auto">
-            <div class="flex items-center justify-between border-b pb-4 dark:border-slate-700">
-                <span class="font-bold text-base">DocuStudio Pro</span>
-                <button onclick="closeMenuModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="space-y-2">
-                <button onclick="newDocument(); closeMenuModal();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center space-x-3 text-sm font-medium">
-                    <i class="fa-solid fa-file text-brand-500 w-5"></i> <span>নতুন ডকুমেন্ট</span>
-                </button>
-                <button onclick="triggerPrintPdf(); closeMenuModal();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center space-x-3 text-sm font-medium">
-                    <i class="fa-solid fa-file-pdf text-red-500 w-5"></i> <span>PDF এক্সপোর্ট</span>
-                </button>
-            </div>
+    <!-- ==================== VIEW 2: ACTIVE GAMEPLAY ARENA ==================== -->
+    <section id="view-game" class="hidden space-y-4 animate-pop">
+      <!-- Game Top Bar -->
+      <div class="flex items-center justify-between gap-3 bg-navy-900/90 border border-slate-800 p-3 rounded-2xl">
+        <button onclick="confirmExitGame()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Progress Bar -->
+        <div class="flex-1 mx-2">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span id="game-mode-label" class="font-bold text-emerald-400 uppercase tracking-wider">Roleplay Mode</span>
+            <span id="game-step-label" class="text-slate-400 font-semibold">১ / ৫</span>
+          </div>
+          <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden">
+            <div id="game-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-gold-400 transition-all duration-300" style="width: 20%"></div>
+          </div>
         </div>
-    </div>
 
-    <!-- JAVASCRIPT SYSTEM LOGIC -->
-    <script>
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('border-brand-500', 'text-brand-600', 'font-semibold');
-                btn.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+        <!-- Timer Pill (Visible in timed modes) -->
+        <div id="game-timer-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 font-bold text-xs">
+          <i class="fa-regular fa-clock"></i>
+          <span id="game-timer-val">30s</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Gameplay Content Area -->
+      <div id="game-stage" class="glass-card rounded-3xl p-5 sm:p-7 min-h-[360px] flex flex-col justify-between">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Instant Feedback & Explanation Drawer -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border transition-all animate-pop">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"></div>
+          <div class="flex-1">
+            <h4 id="feedback-title" class="font-bold text-base font-bengali"></h4>
+            <p id="feedback-correct-answer" class="text-sm font-semibold text-white mt-0.5"></p>
+            <p id="feedback-explanation" class="text-xs text-slate-300 font-bengali mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center justify-end gap-2">
+          <button id="btn-feedback-listen" class="px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-volume-high"></i> উচ্চারণ শুনুন
+          </button>
+          <button onclick="nextQuestion()" class="btn-game px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-bold text-sm font-bengali flex items-center gap-2">
+            পরবর্তী ধাপ <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MISTAKE BANK & PHRASEBOOK ==================== -->
+    <section id="view-library" class="hidden space-y-5 animate-pop">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white font-bengali flex items-center gap-2">
+              <i class="fa-solid fa-book-bookmark text-gold-400"></i>
+              মিস্টেক ব্যাংক ও স্পোকেন ফ্রেজবুক
+            </h2>
+            <p class="text-xs text-slate-300 font-bengali">গেম খেলার সময় যে বাক্যগুলোতে ভুল হয়েছে, সেগুলো এখানে জমা থাকে যাতে আবার অনুশীলন করতে পারেন।</p>
+          </div>
+          <button onclick="practiceMistakes()" id="btn-practice-mistakes" class="btn-game px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-600 text-white text-xs font-bold font-bengali flex items-center gap-2 self-start">
+            <i class="fa-solid fa-rotate-right"></i> ভুলগুলো প্র্যাকটিস করুন
+          </button>
+        </div>
+
+        <div id="mistake-list-container" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ROUND COMPLETE SUMMARY ==================== -->
+    <section id="view-summary" class="hidden animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center max-w-lg mx-auto space-y-5">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-gold-400 to-gold-600 mx-auto flex items-center justify-center text-navy-950 text-4xl shadow-xl gold-glow">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Mission Accomplished!</span>
+          <h2 class="text-2xl font-extrabold text-white font-bengali mt-1">দারুণ খেলেছেন! রাউন্ড সম্পন্ন</h2>
+          <p class="text-xs sm:text-sm text-slate-300 font-bengali mt-1" id="summary-subtitle">আপনার ইংরেজি বলার আত্মবিশ্বাস আরও এক ধাপ এগিয়ে গেল।</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-navy-950/70 p-4 rounded-2xl border border-slate-800">
+          <div>
+            <p class="text-[11px] text-slate-400 font-bengali">অর্জিত XP</p>
+            <p id="sum-xp" class="text-xl font-extrabold text-emerald-400">+75</p>
+          </div>
+          <div class="border-x border-slate-800">
+            <p class="text-[11px] text-slate-400 font-bengali">কয়েন</p>
+            <p id="sum-coins" class="text-xl font-extrabold text-gold-400">+20</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-bengali">সঠিক উত্তর</p>
+            <p id="sum-accuracy" class="text-xl font-extrabold text-sky-400">100%</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="navigateTo('dashboard')" class="btn-game flex-1 py-3 rounded-xl bg-navy-800 border border-slate-700 text-white font-bold text-sm font-bengali">
+            হোম স্ক্রিনে ফিরুন
+          </button>
+          <button id="btn-play-again" class="btn-game flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-bold text-sm font-bengali">
+            আবার খেলুন <i class="fa-solid fa-rotate-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM MOBILE NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-navy-950/95 backdrop-blur-lg border-t border-slate-800/90 px-4 py-2">
+    <div class="max-w-md mx-auto flex items-center justify-around">
+      <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-emerald-400 font-semibold transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[11px] font-bengali">হোম</span>
+      </button>
+      <button onclick="startGameMode('roleplay')" id="nav-play" class="flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-play-circle text-base"></i>
+        <span class="text-[11px] font-bengali">কুইক প্লে</span>
+      </button>
+      <button onclick="navigateTo('library')" id="nav-library" class="flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 hover:text-white transition relative">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span class="text-[11px] font-bengali">মিস্টেক ব্যাংক</span>
+        <span id="nav-mistake-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CUSTOM MODAL / TOAST MESSAGE BOX (No native alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 animate-pop border border-gold-500/30">
+      <div id="modal-icon" class="w-14 h-14 rounded-2xl bg-gold-500/20 text-gold-400 mx-auto flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <h3 id="modal-title" class="text-lg font-bold text-white font-bengali">লাইফ রিফিল করুন</h3>
+      <p id="modal-body" class="text-xs sm:text-sm text-slate-300 font-bengali leading-relaxed"></p>
+      <div id="modal-actions" class="flex gap-2.5 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-navy-800 border border-emerald-500/40 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 font-bengali">
+    <i class="fa-solid fa-circle-info text-emerald-400"></i>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. RICH CURATED SPOKEN ENGLISH CURRICULUM + INFINITE DYNAMIC GENERATOR
+     *************************************************************************/
+    const GAME_DATA = {
+      basic: {
+        roleplay: [
+          {
+            id: 'brp_1',
+            scenario: 'পরিচয় পর্ব (Greeting & Name)',
+            npcName: 'Rafi (Friend)',
+            npcAvatar: 'fa-face-smile',
+            npcLine: "Hello! How are you today?",
+            npcPhonetic: "হ্যালো! হাউ আর ইউ টুডে?",
+            npcBangla: "হ্যালো! আজ আপনি কেমন আছেন?",
+            promptBangla: "কেউ 'How are you?' জিজ্ঞাসা করলে সহজ উত্তরটি বেছে নিন:",
+            options: [
+              { text: "I am fine, thank you!", phonetic: "আই অ্যাম ফাইন, থ্যাংক ইউ!", correct: true },
+              { text: "My name is book.", phonetic: "মাই নেম ইজ বুক।", correct: false },
+              { text: "Go to school now.", phonetic: "গো টু স্কুল নাউ।", correct: false }
+            ],
+            correctAnswer: "I am fine, thank you!",
+            explanation: "কেউ কেমন আছেন জিজ্ঞাসা করলে সবচেয়ে সহজ ও সুন্দর উত্তর হলো 'I am fine, thank you!' (আমি ভালো আছি, ধন্যবাদ)।"
+          },
+          {
+            id: 'brp_2',
+            scenario: 'নাম জিজ্ঞাসা করা (Asking Name)',
+            npcName: 'Sara',
+            npcAvatar: 'fa-user',
+            npcLine: "Hi! What is your name?",
+            npcPhonetic: "হাই! হোয়াট ইজ ইয়োর নেম?",
+            npcBangla: "হাই! তোমার নাম কী?",
+            promptBangla: "নিজের নাম বলতে সঠিক বাক্যটি বেছে নিন:",
+            options: [
+              { text: "My name is Tanvir. Nice to meet you!", phonetic: "মাই নেম ইজ তানভীর। নাইস টু মিট ইউ!", correct: true },
+              { text: "I am fine yesterday.", phonetic: "আই অ্যাম ফাইন ইয়েস্টারডে।", correct: false },
+              { text: "Yes, thank you very much.", phonetic: "ইয়েস, থ্যাংক ইউ ভেরি মাচ।", correct: false }
+            ],
+            correctAnswer: "My name is Tanvir. Nice to meet you!",
+            explanation: "নিজের নাম বলার পর 'Nice to meet you!' (তোমার সাথে পরিচিত হয়ে ভালো লাগলো) বললে খুব ভদ্র শোনায়।"
+          },
+          {
+            id: 'brp_3',
+            scenario: 'পানি বা সাহায্য চাওয়া (Asking Politely)',
+            npcName: 'Waiter',
+            npcAvatar: 'fa-glass-water',
+            npcLine: "How can I help you?",
+            npcPhonetic: "হাউ ক্যান আই হেল্প ইউ?",
+            npcBangla: "আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
+            promptBangla: "এক গ্লাস পানি চাইতে সহজ ও ভদ্র বাক্য কোনটি?",
+            options: [
+              { text: "Can I have some water, please?", phonetic: "ক্যান আই হ্যাভ সাম ওয়াটার, প্লিজ?", correct: true },
+              { text: "Water give me fast.", phonetic: "ওয়াটার গিভ মি ফাস্ট।", correct: false },
+              { text: "I no want water.", phonetic: "আই নো ওয়ান্ট ওয়াটার।", correct: false }
+            ],
+            correctAnswer: "Can I have some water, please?",
+            explanation: "যেকোনো কিছু ভদ্রভাবে চাইতে 'Can I have..., please?' ব্যবহার করা একদম সহজ ও সঠিক।"
+          },
+          {
+            id: 'brp_4',
+            scenario: 'দাম জিজ্ঞাসা করা (Asking Price)',
+            npcName: 'Shopkeeper',
+            npcAvatar: 'fa-store',
+            npcLine: "This bag is very nice. Do you like it?",
+            npcPhonetic: "দিস ব্যাগ ইজ ভেরি নাইস। ডু ইউ লাইক ইট?",
+            npcBangla: "এই ব্যাগটি খুব সুন্দর। আপনার কি পছন্দ হয়েছে?",
+            promptBangla: "ব্যাগটির দাম কত তা জিজ্ঞাসা করতে কী বলবেন?",
+            options: [
+              { text: "Yes! How much is this?", phonetic: "ইয়েস! হাউ মাচ ইজ দিস?", correct: true },
+              { text: "Where is your house?", phonetic: "হোয়্যার ইজ ইয়োর হাউস?", correct: false },
+              { text: "What time is it?", phonetic: "হোয়াট টাইম ইজ ইট?", correct: false }
+            ],
+            correctAnswer: "Yes! How much is this?",
+            explanation: "যেকোনো জিনিসের দাম জানতে ছোট্ট এই প্রশ্নটি ব্যবহার করুন: 'How much is this?' (এটার দাম কত?)।"
+          },
+          {
+            id: 'brp_5',
+            scenario: 'বিদায় নেওয়া (Saying Goodbye)',
+            npcName: 'Friend',
+            npcAvatar: 'fa-hand-peace',
+            npcLine: "It is getting late. I have to go now.",
+            npcPhonetic: "ইট ইজ গেটিং লেট। আই হ্যাভ টু গো নাউ।",
+            npcBangla: "দেরি হয়ে যাচ্ছে। আমাকে এখন যেতে হবে।",
+            promptBangla: "বন্ধুকে বিদায় জানাতে সহজ উত্তরটি বেছে নিন:",
+            options: [
+              { text: "Okay, see you tomorrow! Take care.", phonetic: "ওকে, সি ইউ টুমরো! টেক কেয়ার।", correct: true },
+              { text: "Good morning, sir.", phonetic: "গুড মর্নিং, স্যার।", correct: false },
+              { text: "I am hungry now.", phonetic: "আই অ্যাম হাংরি নাউ।", correct: false }
+            ],
+            correctAnswer: "Okay, see you tomorrow! Take care.",
+            explanation: "'See you tomorrow' (আগামীকাল দেখা হবে) এবং 'Take care' (নিজের যত্ন নিও) দৈনন্দিন বিদায়ে সবচেয়ে বেশি ব্যবহৃত হয়।"
+          },
+          {
+            id: 'brp_6',
+            scenario: 'সময় জানতে চাওয়া (Asking Time)',
+            npcName: 'Passerby',
+            npcAvatar: 'fa-clock',
+            npcLine: "Good morning! Do you have a watch?",
+            npcPhonetic: "গুড মর্নিং! ডু ইউ হ্যাভ আ ওয়াচ?",
+            npcBangla: "সুপ্রভাত! আপনার কাছে কি ঘড়ি আছে?",
+            promptBangla: "এখন কয়টা বাজে তা জিজ্ঞাসা করতে কী বলবেন?",
+            options: [
+              { text: "Yes, what time is it now?", phonetic: "ইয়েস, হোয়াট টাইম ইজ ইট নাউ?", correct: true },
+              { text: "How old are you?", phonetic: "হাউ ওল্ড আর ইউ?", correct: false },
+              { text: "I like tea very much.", phonetic: "আই লাইক টি ভেরি মাচ।", correct: false }
+            ],
+            correctAnswer: "Yes, what time is it now?",
+            explanation: "সময় জানতে সবচেয়ে সহজ ইংরেজি প্রশ্ন হলো: 'What time is it now?' (এখন কয়টা বাজে?)।"
+          },
+          {
+            id: 'brp_7',
+            scenario: 'ডাক্তারের চেম্বারে (At the Doctor)',
+            npcName: 'Doctor',
+            npcAvatar: 'fa-user-doctor',
+            npcLine: "Hello! What seems to be the problem today?",
+            npcPhonetic: "হ্যালো! হোয়াট সিমস টু বি দ্য প্রবলেম টুডে?",
+            npcBangla: "হ্যালো! আজ আপনার কী সমস্যা হচ্ছে?",
+            promptBangla: "আপনার জ্বর ও মাথাব্যথা হয়েছে—সহজ ইংরেজিতে কীভাবে বলবেন?",
+            options: [
+              { text: "I have a fever and a headache.", phonetic: "আই হ্যাভ আ ফিভার অ্যান্ড আ হেডেক।", correct: true },
+              { text: "I am going to play football.", phonetic: "আই অ্যাম গোয়িং টু প্লে ফুটবল।", correct: false },
+              { text: "The weather is very nice.", phonetic: "দ্য ওয়েদার ইজ ভেরি নাইস।", correct: false }
+            ],
+            correctAnswer: "I have a fever and a headache.",
+            explanation: "অসুস্থতা বোঝাতে 'I have a fever' (আমার জ্বর হয়েছে) এবং 'headache' (মাথাব্যথা) ব্যবহার করুন।"
+          },
+          {
+            id: 'brp_8',
+            scenario: 'ফোনে কথা বলা (On a Phone Call)',
+            npcName: 'Caller',
+            npcAvatar: 'fa-phone',
+            npcLine: "Hello, can I speak to Nabil, please?",
+            npcPhonetic: "হ্যালো, ক্যান আই স্পিক টু নাবিল, প্লিজ?",
+            npcBangla: "হ্যালো, আমি কি নাবিলের সাথে কথা বলতে পারি?",
+            promptBangla: "আপনিই নাবিল—ফোনে কীভাবে উত্তর দেবেন?",
+            options: [
+              { text: "Speaking! Who is calling, please?", phonetic: "স্পিকিং! হু ইজ কলিং, প্লিজ?", correct: true },
+              { text: "I do not have a phone.", phonetic: "আই ডু নট হ্যাভ আ ফোন।", correct: false },
+              { text: "See you yesterday.", phonetic: "সি ইউ ইয়েস্টারডে।", correct: false }
+            ],
+            correctAnswer: "Speaking! Who is calling, please?",
+            explanation: "ফোনে নিজেকে পরিচয় দিতে 'Speaking!' (আমিই বলছি!) বলা সবচেয়ে স্মার্ট ও সহজ।"
+          }
+        ],
+
+        builder: [
+          {
+            id: 'bbd_1',
+            bangla: "আমি ইংরেজি শিখতে চাই।",
+            hint: "উচ্চারণ: আই ওয়ান্ট টু লার্ন ইংলিশ।",
+            words: ["I", "want", "to", "learn", "English."],
+            correctAnswer: "I want to learn English.",
+            explanation: "'I want to...' মানে 'আমি চাই...'। এটি দিয়ে শত শত সহজ বাক্য বানানো যায়।"
+          },
+          {
+            id: 'bbd_2',
+            bangla: "আমি প্রতিদিন ইংরেজি প্র্যাকটিস করি।",
+            hint: "উচ্চারণ: আই প্র্যাকটিস ইংলিশ এভরি ডে।",
+            words: ["I", "practice", "English", "every", "day."],
+            correctAnswer: "I practice English every day.",
+            explanation: "প্রতিদিনের অভ্যাস বোঝাতে বাক্যের শেষে 'every day' (প্রতিদিন) বসানো হয়।"
+          },
+          {
+            id: 'bbd_3',
+            bangla: "দয়া করে আমাকে সাহায্য করুন।",
+            hint: "উচ্চারণ: প্লিজ হেল্প মি।",
+            words: ["Please", "help", "me", "with", "this."],
+            correctAnswer: "Please help me with this.",
+            explanation: "কারো সাহায্য চাইতে শুরুতে 'Please' বললে বাক্যটি অনেক ভদ্র শোনায়।"
+          },
+          {
+            id: 'bbd_4',
+            bangla: "আমি বুঝতে পারছি না।",
+            hint: "উচ্চারণ: আই ডোন্ট আন্ডারস্ট্যান্ড।",
+            words: ["Sorry,", "I", "do", "not", "understand."],
+            correctAnswer: "Sorry, I do not understand.",
+            explanation: "কারো কথা বুঝতে না পারলে সহজভাবে বলুন 'Sorry, I do not understand' (দুঃখিত, আমি বুঝতে পারছি না)।"
+          },
+          {
+            id: 'bbd_5',
+            bangla: "আপনাকে অনেক ধন্যবাদ।",
+            hint: "উচ্চারণ: থ্যাংক ইউ ভেরি মাচ।",
+            words: ["Thank", "you", "very", "much!"],
+            correctAnswer: "Thank you very much!",
+            explanation: "কাউকে আন্তরিক ধন্যবাদ জানাতে এটি সবচেয়ে সহজ ও সুন্দর বাক্য।"
+          }
+        ],
+
+        speak: [
+          {
+            id: 'bsp_1',
+            english: "Hello, how are you?",
+            bangla: "হ্যালো, আপনি কেমন আছেন?",
+            phonetic: "হ্যালো, হাউ আর ইউ?",
+            keywords: ["hello", "how", "you"],
+            explanation: "কথা শুরু করার সবচেয়ে সহজ ও পরিচিত ইংরেজি বাক্য।"
+          },
+          {
+            id: 'bsp_2',
+            english: "Nice to meet you!",
+            bangla: "আপনার সাথে পরিচিত হয়ে ভালো লাগলো!",
+            phonetic: "নাইস টু মিট ইউ!",
+            keywords: ["nice", "meet", "you"],
+            explanation: "নতুন কারো সাথে পরিচয় হলে হাসিমুখে এই বাক্যটি বলুন।"
+          },
+          {
+            id: 'bsp_3',
+            english: "Please speak slowly.",
+            bangla: "অনুগ্রহ করে ধীরে বলুন।",
+            phonetic: "প্লিজ স্পিক স্লোলি।",
+            keywords: ["please", "speak", "slowly"],
+            explanation: "কেউ খুব দ্রুত ইংরেজি বললে এই ছোট বাক্যটি বললেই সে ধীরে বলবে।"
+          },
+          {
+            id: 'bsp_4',
+            english: "I like learning English.",
+            bangla: "আমি ইংরেজি শিখতে পছন্দ করি।",
+            phonetic: "আই লাইক লার্নিং ইংলিশ।",
+            keywords: ["like", "learning", "english"],
+            explanation: "'I like...' মানে 'আমি পছন্দ করি...'। খুব সহজ ও কার্যকরী একটি বাক্য।"
+          }
+        ],
+
+        pattern: [
+          {
+            id: 'bpt_1',
+            patternTitle: "সহজ সূত্র: 'I want to + কাজ' (আমি করতে চাই)",
+            patternDesc: "নিজের কোনো ইচ্ছা প্রকাশ করতে 'I want to' এর পর কাজের নাম (Verb) বসান।",
+            promptBangla: "শূন্যস্থান পূরণ করুন: 'আমি এক কাপ চা খেতে চাই।'",
+            sentenceBefore: "I want to",
+            sentenceAfter: "a cup of tea.",
+            options: ["drink", "drinking", "drank"],
+            correctAnswer: "drink",
+            fullSentence: "I want to drink a cup of tea.",
+            explanation: "মনে রাখবেন: 'to' এর পর সবসময় কাজের মূল শব্দ (drink, go, eat, learn) বসে।"
+          },
+          {
+            id: 'bpt_2',
+            patternTitle: "সহজ সূত্র: 'Can you + কাজ?' (আপনি কি পারবেন?)",
+            patternDesc: "কাউকে কোনো অনুরোধ করতে 'Can you...' দিয়ে প্রশ্ন শুরু করুন।",
+            promptBangla: "শূন্যস্থান পূরণ করুন: 'আপনি কি আমাকে সাহায্য করতে পারবেন?'",
+            sentenceBefore: "Can you",
+            sentenceAfter: "me, please?",
+            options: ["help", "helping", "helped"],
+            correctAnswer: "help",
+            fullSentence: "Can you help me, please?",
+            explanation: "'Can you' এর পরও সবসময় মূল শব্দ (help) বসে।"
+          }
+        ]
+      },
+
+      intermediate: {
+        roleplay: [
+          {
+            id: 'rp_1',
+            scenario: 'কফি শপে অর্ডার (At a Coffee Shop)',
+            npcName: 'Barista (Sarah)',
+            npcAvatar: 'fa-mug-hot',
+            npcLine: "Hi there! Welcome to Golden Bean. What can I get started for you today?",
+            npcPhonetic: "হাই দেয়ার! ওয়েলকাম টু গোল্ডেন বিন। হোয়াট ক্যান আই গেট স্টার্টেড ফর ইউ টুডে?",
+            npcBangla: "হ্যালো! গোল্ডেন বিনে স্বাগতম। আজ আপনার জন্য কী আনতে পারি?",
+            promptBangla: "আপনি এক কাপ কফি অর্ডার করতে চান—সঠিক ও ভদ্র উত্তরটি বেছে নিন:",
+            options: [
+              { text: "I'd like a medium iced latte, please.", phonetic: "আইড লাইক আ মিডিয়াম আইসড লাটে, প্লিজ।", correct: true },
+              { text: "Give me coffee right now.", phonetic: "গিভ মি কফি রাইট নাউ।", correct: false },
+              { text: "I am drinking coffee yesterday.", phonetic: "আই অ্যাম ড্রিংকিং কফি ইয়েস্টারডে।", correct: false }
+            ],
+            correctAnswer: "I'd like a medium iced latte, please.",
+            explanation: "দোকান বা রেস্টুরেন্টে ভদ্রভাবে কিছু চাইতে 'I want' এর বদলে 'I'd like..., please' বলা সবচেয়ে স্বাভাবিক ও স্মার্ট।"
+          },
+          {
+            id: 'rp_2',
+            scenario: 'রাস্তায় দিক জিজ্ঞাসা (Asking for Directions)',
+            npcName: 'Local Passerby',
+            npcAvatar: 'fa-map-location-dot',
+            npcLine: "Sure! Just walk straight down this road and turn left at the traffic light.",
+            npcPhonetic: "শিওর! জাস্ট ওয়াক স্ট্রেট ডাউন দিস রোড অ্যান্ড টার্ন লেফট অ্যাট দ্য ট্রাফিক লাইট।",
+            npcBangla: "অবশ্যই! এই রাস্তা ধরে সোজা হেঁটে যান এবং ট্রাফিক লাইট থেকে বামে ঘুরুন।",
+            promptBangla: "দিকনির্দেশনা পাওয়ার পর কৃতজ্ঞতা জানিয়ে কী বলবেন?",
+            options: [
+              { text: "Thanks a lot! Is it far from here?", phonetic: "থ্যাংকস আ লট! ইজ ইট ফার ফ্রম হিয়ার?", correct: true },
+              { text: "Why you tell me left?", phonetic: "হোয়াই ইউ টেল মি লেফট?", correct: false },
+              { text: "No, I don't go there.", phonetic: "নো, আই ডোন্ট গো দেয়ার।", correct: false }
+            ],
+            correctAnswer: "Thanks a lot! Is it far from here?",
+            explanation: "ধন্যবাদ দেওয়ার পাশাপাশি দূরত্ব জানতে 'Is it far from here?' খুব স্বাভাবিক একটি ফলো-আপ প্রশ্ন।"
+          },
+          {
+            id: 'rp_3',
+            scenario: 'চাকরির ইন্টারভিউ (Job Interview)',
+            npcName: 'HR Manager',
+            npcAvatar: 'fa-briefcase',
+            npcLine: "Tell me a little bit about your strengths and why you want to join us.",
+            npcPhonetic: "টেল মি আ লিটল বিট অ্যাবাউট ইয়োর স্ট্রেংথস অ্যান্ড হোয়াই ইউ ওয়ান্ট টু জয়েন আস।",
+            npcBangla: "আপনার দক্ষতা সম্পর্কে এবং কেন আমাদের সাথে যোগ দিতে চান তা সংক্ষেপে বলুন।",
+            promptBangla: "আত্মবিশ্বাসের সাথে পেশাদার উত্তরটি বেছে নিন:",
+            options: [
+              { text: "I'm a quick learner and I enjoy solving real-world problems with a team.", phonetic: "আইম আ কুইক লার্নার অ্যান্ড আই এনজয় সলভিং প্রবলেমস উইথ আ টিম।", correct: true },
+              { text: "I need money so I come here.", phonetic: "আই নিড মানি সো আই কাম হিয়ার।", correct: false },
+              { text: "I don't know, anything is fine.", phonetic: "আই ডোন্ট নো, এনিথিং ইজ ফাইন।", correct: false }
+            ],
+            correctAnswer: "I'm a quick learner and I enjoy solving real-world problems with a team.",
+            explanation: "ইন্টারভিউতে নিজের শেখার আগ্রহ ও টিমওয়ার্ক তুলে ধরলে দারুণ ইতিবাচক প্রভাব পড়ে।"
+          },
+          {
+            id: 'rp_4',
+            scenario: 'শপিং মলে কেনাকাটা (Shopping for Clothes)',
+            npcName: 'Store Assistant',
+            npcAvatar: 'fa-bag-shopping',
+            npcLine: "How does that jacket fit? Would you like to try a different size?",
+            npcPhonetic: "হাউ ডাজ দ্যাট জ্যাকেট ফিট? উড ইউ লাইক টু ট্রাই আ ডিফারেন্ট সাইজ?",
+            npcBangla: "জ্যাকেটটি কেমন ফিট হয়েছে? আপনি কি অন্য কোনো সাইজ পরে দেখতে চান?",
+            promptBangla: "জ্যাকেটটি একটু টাইট হলে আপনি কীভাবে বলবেন?",
+            options: [
+              { text: "It's a bit tight. Do you have this in a large?", phonetic: "ইটস আ বিট টাইট। ডু ইউ হ্যাভ দিস ইন আ লার্জ?", correct: true },
+              { text: "This shirt is very small body.", phonetic: "দিস শার্ট ইজ ভেরি স্মল বডি।", correct: false },
+              { text: "Give big jacket to me.", phonetic: "গিভ বিগ জ্যাকেট টু মি।", correct: false }
+            ],
+            correctAnswer: "It's a bit tight. Do you have this in a large?",
+            explanation: "কাপড় ছোট বা টাইট হলে 'It's a bit tight' এবং বড় সাইজ চাইতে 'Do you have this in a large?' ব্যবহার করুন।"
+          },
+          {
+            id: 'rp_5',
+            scenario: 'বন্ধুর সাথে আড্ডা (Casual Catch-up)',
+            npcName: 'Alex (Friend)',
+            npcAvatar: 'fa-user-group',
+            npcLine: "Hey! Long time no see. What have you been up to lately?",
+            npcPhonetic: "হেই! লং টাইম নো সি। হোয়াট হ্যাভ ইউ বিন আপ টু লেটলি?",
+            npcBangla: "আরে! অনেক দিন পর দেখা। ইদানীং কী করছো?",
+            promptBangla: "বন্ধুত্বপূর্ণ স্বাভাবিক উত্তরটি বেছে নিন:",
+            options: [
+              { text: "Not much, just focusing on improving my English skills!", phonetic: "নট মাচ, জাস্ট ফোকাসিং অন ইমপ্রুভিং মাই ইংলিশ স্কিলস!", correct: true },
+              { text: "Yes, I am going to market.", phonetic: "ইয়েস, আই অ্যাম গোয়িং টু মার্কেট।", correct: false },
+              { text: "No, I didn't see you.", phonetic: "নো, আই ডিডন্ট সি ইউ।", correct: false }
+            ],
+            correctAnswer: "Not much, just focusing on improving my English skills!",
+            explanation: "'What have you been up to?' মানে 'ইদানীং কেমন চলছে / কী করছো?'। এর উত্তরে 'Not much, just...' দারুণ প্রাকৃতিক শোনায়।"
+          },
+          {
+            id: 'rp_6',
+            scenario: 'রেস্টুরেন্টে বিল চাওয়া (Asking for the Bill)',
+            npcName: 'Server',
+            npcAvatar: 'fa-receipt',
+            npcLine: "Did you enjoy your meal? Can I get you anything else?",
+            npcPhonetic: "ডিড ইউ এনজয় ইয়োর মিল? ক্যান আই গেট ইউ এনিথিং এলস?",
+            npcBangla: "আপনার খাবার কি ভালো লেগেছে? আর কিছু লাগবে কি?",
+            promptBangla: "খাবার শেষে বিল চাইতে স্মার্ট ইংরেজি বাক্য কোনটি?",
+            options: [
+              { text: "Everything was delicious! Could we have the bill, please?", phonetic: "এভরিথিং ওয়াজ ডেলিশিয়াস! কুড উই হ্যাভ দ্য বিল, প্লিজ?", correct: true },
+              { text: "Take money and finish.", phonetic: "টেক মানি অ্যান্ড ফিনিশ।", correct: false },
+              { text: "I want to eat yesterday.", phonetic: "আই ওয়ান্ট টু ইট ইয়েস্টারডে।", correct: false }
+            ],
+            correctAnswer: "Everything was delicious! Could we have the bill, please?",
+            explanation: "রেস্টুরেন্টে খাবারের প্রশংসা করে 'Could we have the bill, please?' বলা অত্যন্ত ভদ্র ও স্বাভাবিক।"
+          }
+        ],
+
+        builder: [
+          {
+            id: 'bd_1',
+            bangla: "আমি ইংরেজিতে অনর্গল কথা বলতে শিখতে চাই।",
+            hint: "প্যাটার্ন: I want to learn how to...",
+            words: ["I", "want", "to", "learn", "how", "to", "speak", "English", "fluently."],
+            correctAnswer: "I want to learn how to speak English fluently.",
+            explanation: "'কীভাবে করতে হয় তা শিখতে চাই' বোঝাতে 'want to learn how to + verb' ব্যবহৃত হয়।"
+          },
+          {
+            id: 'bd_2',
+            bangla: "আপনি কি অনুগ্রহ করে কথাটা আবার বলবেন?",
+            hint: "প্যাটার্ন: Could you please...",
+            words: ["Could", "you", "please", "repeat", "that", "again?"],
+            correctAnswer: "Could you please repeat that again?",
+            explanation: "কারো কথা বুঝতে না পারলে ভদ্রভাবে আবার বলতে অনুরোধ করতে 'Could you please repeat that?' সবচেয়ে ভালো উপায়।"
+          }
+        ],
+
+        speak: [
+          {
+            id: 'sp_1',
+            english: "Excuse me, could you help me for a second?",
+            bangla: "মাফ করবেন, আমাকে একটু সাহায্য করতে পারবেন?",
+            phonetic: "এক্সকিউজ মি, কুড ইউ হেল্প মি ফর আ সেকেন্ড?",
+            keywords: ["excuse", "help", "second"],
+            explanation: "অপরিচিত কারো দৃষ্টি আকর্ষণ করে সাহায্য চাইতে এটি সবচেয়ে ভদ্র বাক্য।"
+          },
+          {
+            id: 'sp_2',
+            english: "I'm still learning English, so please speak a little slower.",
+            bangla: "আমি এখনো ইংরেজি শিখছি, তাই অনুগ্রহ করে একটু ধীরে বলুন।",
+            phonetic: "আইম স্টিল লার্নিং ইংলিশ, সো প্লিজ স্পিক আ লিটল স্লোয়ার।",
+            keywords: ["learning", "english", "slower"],
+            explanation: "বাস্তব জীবনে কারো কথা দ্রুত মনে হলে এই বাক্যটি আত্মবিশ্বাসের সাথে ব্যবহার করতে পারবেন।"
+          }
+        ],
+
+        pattern: [
+          {
+            id: 'pt_1',
+            patternTitle: "Pattern: 'Used to + Verb' (অতীতের অভ্যাস)",
+            patternDesc: "আগে কোনো কাজ নিয়মিত করতেন কিন্তু এখন আর করেন না—তা বোঝাতে 'used to' বসে।",
+            promptBangla: "শূন্যস্থান পূরণ করুন: 'আমি আগে প্রতিদিন ক্রিকেট খেলতাম।'",
+            sentenceBefore: "I",
+            sentenceAfter: "cricket every afternoon when I was in school.",
+            options: ["used to play", "am playing", "use to played"],
+            correctAnswer: "used to play",
+            fullSentence: "I used to play cricket every afternoon when I was in school.",
+            explanation: "'used to' এর পর সবসময় ভার্বের মূল রূপ (Base Form: play) বসে।"
+          },
+          {
+            id: 'pt_2',
+            patternTitle: "Pattern: 'Would you mind + Verb-ing?' (বিনীত অনুরোধ)",
+            patternDesc: "খুবই ভদ্রভাবে কাউকে কিছু করতে অনুরোধ করতে এই প্যাটার্নটি ব্যবহার হয়।",
+            promptBangla: "শূন্যস্থান পূরণ করুন: 'আপনি কি জানালাটা একটু খুলবেন?'",
+            sentenceBefore: "Would you mind",
+            sentenceAfter: "the window, please?",
+            options: ["opening", "open", "to opened"],
+            correctAnswer: "opening",
+            fullSentence: "Would you mind opening the window, please?",
+            explanation: "মনে রাখবেন, 'Would you mind' এর পর ভার্বের সাথে সবসময় 'ing' (opening) যুক্ত হয়।"
+          }
+        ]
+      }
+    };
+
+    // DYNAMIC SENTENCE GENERATOR TEMPLATES (Generates Hundreds of Fresh Sentences Automatically)
+    const DYNAMIC_TEMPLATES = {
+      basic: {
+        subjects: [
+          { en: "I", bn: "আমি", ph: "আই" },
+          { en: "We", bn: "আমরা", ph: "উই" },
+          { en: "You", bn: "তুমি", ph: "ইউ" }
+        ],
+        actions: [
+          { verb: "want to drink", obj: "cold water", bn: "ঠান্ডা পানি পান করতে চাই", ph: "ওয়ান্ট টু ড্রিংক কোল্ড ওয়াটার" },
+          { verb: "want to buy", obj: "a new phone", bn: "একটি নতুন ফোন কিনতে চাই", ph: "ওয়ান্ট টু বাই আ নিউ ফোন" },
+          { verb: "want to eat", obj: "healthy food", bn: "স্বাস্থ্যকর খাবার খেতে চাই", ph: "ওয়ান্ট টু ইট হেলদি ফুড" },
+          { verb: "want to read", obj: "a good book", bn: "একটি ভালো বই পড়তে চাই", ph: "ওয়ান্ট টু রিড আ গুড বুক" },
+          { verb: "want to visit", obj: "Cox's Bazar", bn: "কক্সবাজার ভ্রমণ করতে চাই", ph: "ওয়ান্ট টু ভিজিট কক্সবাজার" },
+          { verb: "need to go", obj: "home now", bn: "এখন বাড়ি যেতে হবে", ph: "নিড টু গো হোম নাউ" },
+          { verb: "need to learn", obj: "spoken English", bn: "স্পোকেন ইংলিশ শিখতে হবে", ph: "নিড টু লার্ন স্পোকেন ইংলিশ" },
+          { verb: "like to play", obj: "cricket together", bn: "একসাথে ক্রিকেট খেলতে পছন্দ করি", ph: "লাইক টু প্লে ক্রিকেট টুগেদার" },
+          { verb: "like to watch", obj: "English movies", bn: "ইংরেজি সিনেমা দেখতে পছন্দ করি", ph: "লাইক টু ওয়াচ ইংলিশ মুভিজ" },
+          { verb: "can help", obj: "my friend", bn: "আমার বন্ধুকে সাহায্য করতে পারি", ph: "ক্যান হেল্প মাই ফ্রেন্ড" },
+          { verb: "can speak", obj: "English well", bn: "ভালো ইংরেজি বলতে পারি", ph: "ক্যান স্পিক ইংলিশ ওয়েল" }
+        ],
+        patterns: [
+          {
+            title: "সহজ সূত্র: 'I want to + কাজ'",
+            desc: "নিজের ইচ্ছা প্রকাশ করতে 'want to' এর পর কাজের মূল শব্দ বসে।",
+            bn: "আমি একটি নতুন বই কিনতে চাই।",
+            before: "I want to",
+            after: "a new book.",
+            correct: "buy",
+            wrong: ["buying", "bought"],
+            exp: "'to' এর পর সবসময় কাজের মূল রূপ (buy) বসে।"
+          },
+          {
+            title: "সহজ সূত্র: 'Can you + কাজ?'",
+            desc: "কাউকে ভদ্রভাবে অনুরোধ করতে 'Can you' ব্যবহার করুন।",
+            bn: "আপনি কি দরজাটা একটু খুলতে পারবেন?",
+            before: "Can you",
+            after: "the door, please?",
+            correct: "open",
+            wrong: ["opening", "opened"],
+            exp: "'Can you' এর পর মূল ভার্ব 'open' বসে।"
+          },
+          {
+            title: "সহজ সূত্র: 'I am + অবস্থা'",
+            desc: "নিজের বর্তমান অনুভূতি বা অবস্থা জানাতে 'I am' ব্যবহার করুন।",
+            bn: "আমি এখন একটু ক্লান্ত।",
+            before: "I am a little",
+            after: "right now.",
+            correct: "tired",
+            wrong: ["sleep", "eat"],
+            exp: "ক্লান্ত বোঝাতে 'tired' শব্দটি ব্যবহৃত হয়।"
+          },
+          {
+            title: "সহজ সূত্র: 'How much is + জিনিস?'",
+            desc: "দোকানে কোনো জিনিসের দাম জানতে এই প্রশ্নটি করুন।",
+            bn: "এই শার্টটির দাম কত?",
+            before: "Excuse me,",
+            after: "this shirt?",
+            correct: "how much is",
+            wrong: ["how many are", "who is"],
+            exp: "একটি জিনিসের দাম জানতে 'How much is...' ব্যবহৃত হয়।"
+          },
+          {
+            title: "সহজ সূত্র: 'I don't + কাজ'",
+            desc: "কোনো কিছু না করা বা না জানা বোঝাতে 'I don't' ব্যবহার করুন।",
+            bn: "আমি তার নাম জানি না।",
+            before: "Sorry, I",
+            after: "his name.",
+            correct: "don't know",
+            wrong: ["no know", "not knowing"],
+            exp: "জানি না বোঝাতে 'I don't know' সবচেয়ে স্বাভাবিক বাক্য।"
+          }
+        ]
+      },
+
+      intermediate: {
+        subjects: [
+          { en: "I", bn: "আমি", ph: "আই" },
+          { en: "We", bn: "আমরা", ph: "উই" },
+          { en: "They", bn: "তারা", ph: "দে" }
+        ],
+        actions: [
+          { verb: "are planning to", obj: "start a business", bn: "একটি ব্যবসা শুরু করার পরিকল্পনা করছি", ph: "আর প্ল্যানিং টু স্টার্ট আ বিজনেস" },
+          { verb: "would like to", obj: "book a table", bn: "একটি টেবিল বুক করতে চাই", ph: "উড লাইক টু বুক আ টেবিল" },
+          { verb: "are trying to", obj: "improve our pronunciation", bn: "আমাদের উচ্চারণ উন্নত করার চেষ্টা করছি", ph: "আর ট্রাইং টু ইমপ্রুভ আওয়ার প্রনান্সিয়েশন" },
+          { verb: "have decided to", obj: "practice every morning", bn: "প্রতিদিন সকালে প্র্যাকটিস করার সিদ্ধান্ত নিয়েছি", ph: "হ্যাভ ডিসাইডেড টু প্র্যাকটিস এভরি মর্নিং" },
+          { verb: "should focus on", obj: "building confidence", bn: "আত্মবিশ্বাস তৈরিতে মনোযোগ দেওয়া উচিত", ph: "শুড ফোকাস অন বিল্ডিং কনফিডেন্স" },
+          { verb: "are looking forward to", obj: "meeting you soon", bn: "শীঘ্রই আপনার সাথে দেখা করার অপেক্ষায় আছি", ph: "আর লুকিং ফরওয়ার্ড টু মিটিং ইউ সুন" }
+        ],
+        patterns: [
+          {
+            title: "Pattern: 'Looking forward to + Verb-ing'",
+            desc: "আগ্রহ নিয়ে অপেক্ষা করা বোঝাতে 'looking forward to' এর পর 'ing' বসে।",
+            bn: "আমি আপনার উত্তরের অপেক্ষায় আছি।",
+            before: "I am looking forward to",
+            after: "from you soon.",
+            correct: "hearing",
+            wrong: ["hear", "heard"],
+            exp: "'looking forward to' এর পর ভার্বের সাথে সবসময় '-ing' (hearing) যুক্ত হয়।"
+          },
+          {
+            title: "Pattern: 'Would rather + Verb'",
+            desc: "দুটি বিষয়ের মধ্যে কোনটি বেশি পছন্দ তা বোঝাতে 'would rather' বসে।",
+            bn: "আমি বাইরে যাওয়ার চেয়ে বাড়িতে থাকতেই বেশি পছন্দ করব।",
+            before: "I would rather",
+            after: "at home tonight.",
+            correct: "stay",
+            wrong: ["staying", "to stay"],
+            exp: "'would rather' এর পর সরাসরি ভার্বের মূল রূপ (stay) বসে, 'to' বসে না।"
+          },
+          {
+            title: "Pattern: 'In case + Subject + Verb'",
+            desc: "আগাম সতর্কতা বা প্রস্তুতি বোঝাতে 'in case' ব্যবহার করা হয়।",
+            bn: "বৃষ্টি হতে পারে তাই সাথে একটি ছাতা নাও।",
+            before: "Take an umbrella with you",
+            after: "it rains later.",
+            correct: "in case",
+            wrong: ["unless", "despite"],
+            exp: "সম্ভাব্য পরিস্থিতির প্রস্তুতি বোঝাতে 'in case' ব্যবহৃত হয়।"
+          }
+        ]
+      }
+    };
+
+    // Generates fresh randomized questions each time a round starts
+    function buildDynamicRoundQuestions(diff, mode) {
+      const staticPool = [...GAME_DATA[diff][mode]];
+      const templates = DYNAMIC_TEMPLATES[diff];
+      const generatedPool = [];
+
+      if (mode === 'builder') {
+        templates.subjects.forEach((sub, sIdx) => {
+          templates.actions.forEach((act, aIdx) => {
+            // Adjust verb agreement for 'I'/'We'/'You'/'They'
+            let verbPhrase = act.verb;
+            if (diff === 'intermediate' && sub.en === 'I' && verbPhrase.startsWith('are ')) {
+              verbPhrase = verbPhrase.replace('are ', 'am ');
+            }
+            const fullEnglish = `${sub.en} ${verbPhrase} ${act.obj}.`;
+            const words = fullEnglish.split(' ');
+            generatedPool.push({
+              id: `gen_bd_${diff}_${sIdx}_${aIdx}`,
+              bangla: `${sub.bn} ${act.bn}।`,
+              hint: `উচ্চারণ: ${sub.ph} ${act.ph}।`,
+              words: words,
+              correctAnswer: fullEnglish,
+              explanation: `বাক্যটির গঠন: "${sub.en} (${sub.bn}) + ${verbPhrase} + ${act.obj}"।`
             });
-            event.currentTarget.classList.add('border-brand-500', 'text-brand-600', 'font-semibold');
-            document.querySelectorAll('.tool-panel').forEach(panel => panel.classList.add('hidden'));
-            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
-        }
-
-        function toggleFab() {
-            document.getElementById('fabMenu').classList.toggle('hidden');
-            document.getElementById('fabIcon').classList.toggle('rotate-45');
-        }
-
-        function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
-        function openMenuModal() { document.getElementById('menuModal').classList.remove('hidden'); }
-        function closeMenuModal() { document.getElementById('menuModal').classList.add('hidden'); }
-
-        function formatText(cmd) { document.execCommand(cmd, false, null); }
-        function applyFontFamily(font) { document.getElementById('mainEditorArea').className = `outline-none min-h-[420px] text-base leading-relaxed space-y-4 pt-2 ${font}`; }
-        function applyFontSize(size) { document.getElementById('mainEditorArea').style.fontSize = size; }
-        function setTextDirection(dir) {
-            const ed = document.getElementById('mainEditorArea');
-            ed.style.direction = dir;
-            ed.style.textAlign = dir === 'rtl' ? 'right' : 'left';
-        }
-
-        // ADVANCED RESIZABLE & DRAGGABLE ENGINE
-        let activeElement = null;
-
-        function makeElementDraggableAndResizable(el) {
-            el.style.pointerEvents = 'auto';
-            let initialX = 0, initialY = 0;
-
-            function dragStart(e) {
-                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.classList.contains('resize-handle')) return;
-                activeElement = el;
-                document.querySelectorAll('.draggable-item').forEach(item => item.classList.remove('active'));
-                el.classList.add('active');
-
-                if (e.type === "touchstart") {
-                    initialX = e.touches[0].clientX - el.offsetLeft;
-                    initialY = e.touches[0].clientY - el.offsetTop;
-                } else {
-                    initialX = e.clientX - el.offsetLeft;
-                    initialY = e.clientY - el.offsetTop;
-                }
-                document.addEventListener('mousemove', dragMove);
-                document.addEventListener('mouseup', dragEnd);
-                document.addEventListener('touchmove', dragMove, { passive: false });
-                document.addEventListener('touchend', dragEnd);
-            }
-
-            function dragMove(e) {
-                if (!activeElement) return;
-                e.preventDefault();
-                let currentX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
-                let currentY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
-                
-                el.style.left = (currentX - initialX) + 'px';
-                el.style.top = (currentY - initialY) + 'px';
-            }
-
-            function dragEnd() {
-                activeElement = null;
-                document.removeEventListener('mousemove', dragMove);
-                document.removeEventListener('mouseup', dragEnd);
-                document.removeEventListener('touchmove', dragMove);
-                document.removeEventListener('touchend', dragEnd);
-            }
-
-            el.addEventListener('mousedown', dragStart);
-            el.addEventListener('touchstart', dragStart, { passive: false });
-
-            // RESIZE HANDLE LOGIC
-            const resizeHandle = el.querySelector('.resize-handle');
-            if(resizeHandle) {
-                let startW = 0, startH = 0, startX = 0, startY = 0;
-
-                function resizeStart(e) {
-                    e.stopPropagation();
-                    startW = parseInt(document.defaultView.getComputedStyle(el).width, 10);
-                    startH = parseInt(document.defaultView.getComputedStyle(el).height, 10);
-                    startX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
-                    startY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
-
-                    document.addEventListener('mousemove', resizeMove);
-                    document.addEventListener('mouseup', resizeEnd);
-                    document.addEventListener('touchmove', resizeMove, { passive: false });
-                    document.addEventListener('touchend', resizeEnd);
-                }
-
-                function resizeMove(e) {
-                    e.preventDefault();
-                    let curX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
-                    let curY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
-
-                    el.style.width = (startW + curX - startX) + 'px';
-                    el.style.height = (startH + curY - startY) + 'px';
-                }
-
-                function resizeEnd() {
-                    document.removeEventListener('mousemove', resizeMove);
-                    document.removeEventListener('mouseup', resizeEnd);
-                    document.removeEventListener('touchmove', resizeMove);
-                    document.removeEventListener('touchend', resizeEnd);
-                }
-
-                resizeHandle.addEventListener('mousedown', resizeStart);
-                resizeHandle.addEventListener('touchstart', resizeStart, { passive: false });
-            }
-        }
-
-        function addDraggableText() {
-            const layer = document.getElementById('canvasElementsLayer');
-            const wrap = document.createElement('div');
-            wrap.className = 'draggable-item p-2 bg-white/90 border border-brand-500 rounded-lg shadow-md flex items-center justify-between space-x-1';
-            wrap.style.left = '40px'; wrap.style.top = '140px'; wrap.style.width = '140px';
-            
-            wrap.innerHTML = `
-                <div contenteditable="true" class="outline-none px-1 py-1 text-sm font-bold w-full">নতুন টেক্সট</div>
-                <button onclick="this.parentElement.remove()" class="text-red-500 text-xs px-1 no-print shrink-0">✕</button>
-                <div class="resize-handle no-print"></div>
-            `;
-            layer.appendChild(wrap);
-            makeElementDraggableAndResizable(wrap);
-        }
-
-        function addDraggableShape(type) {
-            const layer = document.getElementById('canvasElementsLayer');
-            const wrap = document.createElement('div');
-            wrap.className = 'draggable-item p-1 flex flex-col items-center justify-center shadow-md relative';
-            wrap.style.left = '50px'; wrap.style.top = '180px';
-            wrap.style.width = '130px'; wrap.style.height = '90px';
-            
-            if(type === 'rect') {
-                wrap.style.backgroundColor = '#dcfce7';
-                wrap.style.border = '2px solid #16a34a';
-                wrap.style.borderRadius = '4px';
-            } else if(type === 'rounded') {
-                wrap.style.backgroundColor = '#e0f2fe';
-                wrap.style.border = '2px solid #0284c7';
-                wrap.style.borderRadius = '16px';
-            } else if(type === 'circle') {
-                wrap.style.width = '100px'; wrap.style.height = '100px';
-                wrap.style.backgroundColor = '#fef08a';
-                wrap.style.border = '2px solid #ca8a04';
-                wrap.style.borderRadius = '50%';
-            } else if(type === 'dashed') {
-                wrap.style.backgroundColor = '#f3e8ff';
-                wrap.style.border = '2px dashed #9333ea';
-                wrap.style.borderRadius = '8px';
-            }
-
-            wrap.innerHTML = `
-                <div class="absolute -top-3 -right-3 flex space-x-1 no-print">
-                    <input type="color" onchange="this.parentElement.parentElement.style.backgroundColor=this.value" class="w-5 h-5 rounded-full cursor-pointer border-none">
-                    <button onclick="this.parentElement.parentElement.remove()" class="w-5 h-5 bg-red-600 text-white rounded-full text-[10px] font-bold">✕</button>
-                </div>
-                <div class="resize-handle no-print"></div>
-            `;
-            layer.appendChild(wrap);
-            makeElementDraggableAndResizable(wrap);
-        }
-
-        function uploadImage(e) {
-            const file = e.target.files[0];
-            if(!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const layer = document.getElementById('canvasElementsLayer');
-                const wrap = document.createElement('div');
-                wrap.className = 'draggable-item';
-                wrap.style.left = '60px'; wrap.style.top = '220px';
-                wrap.style.width = '120px'; wrap.style.height = '120px';
-                wrap.innerHTML = `
-                    <div class="relative w-full h-full group">
-                        <img src="${evt.target.result}" class="w-full h-full object-cover rounded-lg shadow-md">
-                        <button onclick="this.parentElement.parentElement.remove()" class="absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white rounded-full text-[10px] font-bold no-print">✕</button>
-                        <div class="resize-handle no-print"></div>
-                    </div>
-                `;
-                layer.appendChild(wrap);
-                makeElementDraggableAndResizable(wrap);
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // TABLE ENGINE
-        let selectedTable = null;
-
-        document.getElementById('mainEditorArea').addEventListener('click', function(e) {
-            if(e.target.tagName === 'TD' || e.target.tagName === 'TH') {
-                selectedTable = e.target.closest('table');
-            }
+          });
         });
-
-        function createCustomTable() {
-            const rows = prompt("কতগুলো সারি (Rows) চান?", "3");
-            const cols = prompt("কতগুলো কলাম (Columns) চান?", "3");
-            if(!rows || !cols) return;
-
-            let html = '<table class="w-full border-collapse border border-slate-300 my-3">';
-            for(let i=0; i<rows; i++) {
-                html += '<tr>';
-                for(let j=0; j<cols; j++) {
-                    html += '<td class="border border-slate-300 p-2 text-sm" contenteditable="true">সেল ডেটা</td>';
-                }
-                html += '</tr>';
+      } else if (mode === 'speak') {
+        templates.subjects.forEach((sub, sIdx) => {
+          templates.actions.forEach((act, aIdx) => {
+            let verbPhrase = act.verb;
+            if (diff === 'intermediate' && sub.en === 'I' && verbPhrase.startsWith('are ')) {
+              verbPhrase = verbPhrase.replace('are ', 'am ');
             }
-            html += '</table>';
-            document.getElementById('mainEditorArea').insertAdjacentHTML('beforeend', html);
+            const fullEnglish = `${sub.en} ${verbPhrase} ${act.obj}.`;
+            const cleanWords = fullEnglish.toLowerCase().replace(/[^a-z\s]/g, '').split(' ').filter(w => w.length > 2);
+            generatedPool.push({
+              id: `gen_sp_${diff}_${sIdx}_${aIdx}`,
+              english: fullEnglish,
+              bangla: `${sub.bn} ${act.bn}।`,
+              phonetic: `${sub.ph} ${act.ph}।`,
+              keywords: cleanWords.slice(0, 3),
+              explanation: `প্রতিদিন এই বাক্যটি জোরে উচ্চারণ করলে মুখের জড়তা দ্রুত কেটে যাবে।`
+            });
+          });
+        });
+      } else if (mode === 'pattern') {
+        templates.patterns.forEach((pt, idx) => {
+          generatedPool.push({
+            id: `gen_pt_${diff}_${idx}`,
+            patternTitle: pt.title,
+            patternDesc: pt.desc,
+            promptBangla: `শূন্যস্থান পূরণ করুন: '${pt.bn}'`,
+            sentenceBefore: pt.before,
+            sentenceAfter: pt.after,
+            options: [pt.correct, ...pt.wrong],
+            correctAnswer: pt.correct,
+            fullSentence: `${pt.before} ${pt.correct} ${pt.after}`,
+            explanation: pt.exp
+          });
+        });
+      }
+
+      // Shuffle both pools independently and pick a fresh mix of 5 questions
+      const shuffle = (arr) => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+
+      shuffle(staticPool);
+      shuffle(generatedPool);
+
+      const combined = [...generatedPool.slice(0, 3), ...staticPool.slice(0, 3)];
+      return shuffle(combined).slice(0, 5);
+    }
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'speakquest_bn_v1';
+
+    let userState = {
+      xp: 0,
+      coins: 50,
+      hearts: 5,
+      streak: 1,
+      lastPlayedDate: new Date().toDateString(),
+      dailyXp: 0,
+      soundEnabled: true,
+      difficulty: 'basic',
+      mistakes: []
+    };
+
+    let session = {
+      mode: 'roleplay',
+      questions: [],
+      currentIndex: 0,
+      scoreXp: 0,
+      scoreCoins: 0,
+      correctCount: 0,
+      answered: false,
+      selectedWords: [],
+      timerInterval: null,
+      timeLeft: 30,
+      isMistakePractice: false
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          userState = { ...userState, ...parsed };
+        }
+        const today = new Date().toDateString();
+        if (userState.lastPlayedDate !== today) {
+          const yesterday = new Date(Date.now() - 86400000).toDateString();
+          if (userState.lastPlayedDate === yesterday) {
+            userState.streak += 1;
+          } else {
+            userState.streak = 1;
+          }
+          userState.dailyXp = 0;
+          userState.hearts = Math.max(userState.hearts, 5);
+          userState.lastPlayedDate = today;
+          saveState();
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {
+        console.warn('Storage save error:', e);
+      }
+      updateHUD();
+    }
+
+    /*************************************************************************
+     * 3. WEB AUDIO API SOUND SYNTHESIZER (ZERO EXTERNAL AUDIO URLS)
+     *************************************************************************/
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!userState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.15, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      userState.soundEnabled = !userState.soundEnabled;
+      saveState();
+      showToast(userState.soundEnabled ? 'সাউন্ড চালু করা হয়েছে' : 'সাউন্ড মিউট করা হয়েছে');
+    }
+
+    /*************************************************************************
+     * 4. HYBRID YOUNG FEMALE VOICE ENGINE (WEBVIEW + CLOUD TTS FALLBACK)
+     *************************************************************************/
+    let cachedVoices = [];
+    let selectedFemaleVoice = null;
+    let currentUtterance = null;
+    let activeAudioPlayer = null;
+
+    function loadAvailableVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return;
+
+        cachedVoices = voices;
+
+        const femalePriorities = [
+          'google us english',
+          'jenny',
+          'aria',
+          'samantha',
+          'zira',
+          'ava',
+          'allison',
+          'victoria',
+          'karen',
+          'moira',
+          'tessa',
+          'sonia',
+          'libby',
+          'hazel',
+          'susan',
+          'serena',
+          'female',
+          'woman',
+          'girl',
+          'en-us-x-sfg',
+          'en-us-x-tpf',
+          'en-us-x-iob',
+          'en-gb-x-gba',
+          'en-gb-x-rjs'
+        ];
+
+        const englishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+        for (const keyword of femalePriorities) {
+          const match = englishVoices.find(v => v.name.toLowerCase().includes(keyword));
+          if (match) {
+            selectedFemaleVoice = match;
+            return;
+          }
         }
 
-        function addTableRow() {
-            if(!selectedTable) selectedTable = document.querySelector('#mainEditorArea table');
-            if(!selectedTable) return alert('দয়া করে টেবিলের যেকোনো সেলে ক্লিক করুন');
-            const cols = selectedTable.rows[0].cells.length;
-            const row = selectedTable.insertRow();
-            for(let i=0; i<cols; i++) {
-                const cell = row.insertCell();
-                cell.className = 'border border-slate-300 p-2 text-sm';
-                cell.contentEditable = 'true';
-                cell.innerText = 'নতুন ডেটা';
+        const maleNames = ['male', 'man', 'david', 'mark', 'george', 'daniel', 'james', 'rishi', 'fred', 'alex', 'tom', 'oliver', 'arthur', 'en-us-x-iom', 'en-us-x-tpd', 'en-gb-x-gbb', 'en-gb-x-gbd'];
+        const neutralEnglish = englishVoices.find(v => !maleNames.some(m => v.name.toLowerCase().includes(m)));
+        selectedFemaleVoice = neutralEnglish || englishVoices[0] || voices[0];
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      loadAvailableVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        loadAvailableVoices();
+      };
+    }
+
+    function unlockMobileSpeech() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if ('speechSynthesis' in window) {
+          loadAvailableVoices();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('touchstart', unlockMobileSpeech, { once: true, passive: true });
+    document.addEventListener('click', unlockMobileSpeech, { once: true, passive: true });
+
+    // Cloud Female Voice Fallback (Works inside Mobile App WebViews where speechSynthesis is missing)
+    function playCloudFemaleVoice(text, rate = 0.95) {
+      try {
+        if (activeAudioPlayer) {
+          activeAudioPlayer.pause();
+          activeAudioPlayer = null;
+        }
+
+        const cleanText = text.trim();
+        const encoded = encodeURIComponent(cleanText);
+        // Natural Female English TTS Endpoints
+        const sources = [
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encoded}&tl=en-US&client=tw-ob`,
+          `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`
+        ];
+
+        let srcIndex = 0;
+        const audio = new Audio();
+        activeAudioPlayer = audio;
+        audio.playbackRate = Math.max(0.65, Math.min(1.15, rate));
+        audio.volume = 1.0;
+
+        audio.onerror = () => {
+          srcIndex++;
+          if (srcIndex < sources.length) {
+            audio.src = sources[srcIndex];
+            audio.play().catch(() => {});
+          } else {
+            showToast('ইন্টারনেট সংযোগ বা ভলিউম চেক করুন।');
+          }
+        };
+
+        audio.src = sources[srcIndex];
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            srcIndex++;
+            if (srcIndex < sources.length) {
+              audio.src = sources[srcIndex];
+              audio.play().catch(() => {});
             }
+          });
+        }
+      } catch (e) {
+        showToast('অডিও প্লে করতে স্ক্রিনে ট্যাপ করুন।');
+      }
+    }
+
+    function speakText(text, rate = 0.94) {
+      unlockMobileSpeech();
+
+      const hasNativeSpeech = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+
+      // Mobile WebViews often expose speechSynthesis object with 0 voices or broken speak()
+      if (!hasNativeSpeech) {
+        playCloudFemaleVoice(text, rate);
+        return;
+      }
+
+      try {
+        if (cachedVoices.length === 0) {
+          loadAvailableVoices();
         }
 
-        function addTableColumn() {
-            if(!selectedTable) selectedTable = document.querySelector('#mainEditorArea table');
-            if(!selectedTable) return alert('দয়া করে টেবিলের যেকোনো সেলে ক্লিক করুন');
-            for(let i=0; i<selectedTable.rows.length; i++) {
-                const cell = selectedTable.rows[i].insertCell();
-                cell.className = 'border border-slate-300 p-2 text-sm';
-                cell.contentEditable = 'true';
-                cell.innerText = 'নতুন ডেটা';
+        // If mobile WebView has zero native voices loaded, immediately use Cloud Female Voice
+        if (cachedVoices.length === 0) {
+          playCloudFemaleVoice(text, rate);
+          return;
+        }
+
+        if (activeAudioPlayer) {
+          activeAudioPlayer.pause();
+          activeAudioPlayer = null;
+        }
+
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        currentUtterance = utterance;
+
+        utterance.lang = 'en-US';
+        utterance.volume = 1.0;
+        utterance.rate = rate;
+
+        if (selectedFemaleVoice) {
+          utterance.voice = selectedFemaleVoice;
+          utterance.lang = selectedFemaleVoice.lang || 'en-US';
+          const isExplicitFemale = /female|woman|girl|zira|samantha|jenny|aria|ava|victoria|sonia|hazel|google us english/i.test(selectedFemaleVoice.name);
+          utterance.pitch = isExplicitFemale ? 1.06 : 1.14;
+        } else {
+          utterance.pitch = 1.15;
+        }
+
+        let started = false;
+        utterance.onstart = () => {
+          started = true;
+        };
+
+        utterance.onend = () => {
+          currentUtterance = null;
+        };
+
+        utterance.onerror = () => {
+          currentUtterance = null;
+          playCloudFemaleVoice(text, rate);
+        };
+
+        setTimeout(() => {
+          window.speechSynthesis.speak(utterance);
+          // Safety check: if native speech doesn't start within 600ms (common in mobile WebViews), switch to Cloud Female Voice
+          setTimeout(() => {
+            if (!started && !window.speechSynthesis.speaking) {
+              window.speechSynthesis.cancel();
+              playCloudFemaleVoice(text, rate);
             }
+          }, 600);
+        }, 40);
+      } catch (e) {
+        playCloudFemaleVoice(text, rate);
+      }
+    }
+
+    function testFemaleVoice() {
+      playTone('tap');
+      loadAvailableVoices();
+      showToast('মেয়ের কণ্ঠে ভয়েস প্লে হচ্ছে...');
+      speakText("Hello! Welcome to SpeakQuest. Let's practice speaking English together!", 0.95);
+    }
+
+    /*************************************************************************
+     * 5. UI & HUD UPDATES
+     *************************************************************************/
+    function getRankInfo(xp) {
+      const level = Math.floor(xp / 100) + 1;
+      let rank = 'Beginner Explorer';
+      if (level >= 10) rank = 'Fluent Master';
+      else if (level >= 6) rank = 'Confident Speaker';
+      else if (level >= 3) rank = 'Conversation Builder';
+      const nextXp = level * 100 - xp;
+      return { level, rank, nextXp };
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-streak').textContent = userState.streak;
+      document.getElementById('hud-xp').textContent = userState.xp;
+      document.getElementById('hud-coins').textContent = userState.coins;
+      document.getElementById('hud-hearts').textContent = userState.hearts;
+
+      const iconSound = document.getElementById('icon-sound');
+      iconSound.className = userState.soundEnabled ? 'fa-solid fa-volume-high text-sm text-emerald-400' : 'fa-solid fa-volume-xmark text-sm text-slate-500';
+
+      const { level, rank, nextXp } = getRankInfo(userState.xp);
+      document.getElementById('dash-level').textContent = level;
+      document.getElementById('dash-rank').textContent = rank;
+      document.getElementById('dash-next-level-text').textContent = `পরবর্তী লেভেলের জন্য আরও ${nextXp} XP প্রয়োজন`;
+
+      const dailyGoal = 50;
+      const pct = Math.min(100, Math.round((userState.dailyXp / dailyGoal) * 100));
+      document.getElementById('dash-daily-text').textContent = `${userState.dailyXp} / ${dailyGoal} XP`;
+      document.getElementById('dash-daily-bar').style.width = `${pct}%`;
+
+      const mCount = userState.mistakes.length;
+      document.getElementById('mistake-badge-count').textContent = `মিস্টেক ব্যাংক: ${mCount}`;
+      const navDot = document.getElementById('nav-mistake-dot');
+      if (mCount > 0) navDot.classList.remove('hidden');
+      else navDot.classList.add('hidden');
+
+      updateDifficultyButtons();
+    }
+
+    function setDifficulty(level) {
+      playTone('tap');
+      userState.difficulty = level;
+      saveState();
+      showToast(level === 'basic' ? '🌱 বেসিক (সহজ) লেভেল চালু হয়েছে' : '🚀 মাঝারি লেভেল চালু হয়েছে');
+    }
+
+    function updateDifficultyButtons() {
+      const btnBasic = document.getElementById('btn-diff-basic');
+      const btnInter = document.getElementById('btn-diff-intermediate');
+      if (!btnBasic || !btnInter) return;
+
+      if (userState.difficulty === 'basic') {
+        btnBasic.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali bg-emerald-500 text-white shadow transition';
+        btnInter.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali text-slate-300 hover:text-white transition';
+      } else {
+        btnInter.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali bg-gold-500 text-navy-950 shadow transition';
+        btnBasic.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold font-bengali text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function navigateTo(viewName) {
+      clearTimer();
+      ['dashboard', 'game', 'library', 'summary'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      ['dashboard', 'play', 'library'].forEach(n => {
+        const el = document.getElementById(`nav-${n}`);
+        if (el) {
+          el.classList.remove('text-emerald-400', 'font-semibold');
+          el.classList.add('text-slate-400');
+        }
+      });
+      if (viewName === 'dashboard') {
+        document.getElementById('nav-dashboard').classList.add('text-emerald-400', 'font-semibold');
+        document.getElementById('nav-dashboard').classList.remove('text-slate-400');
+      } else if (viewName === 'library') {
+        renderLibrary();
+        document.getElementById('nav-library').classList.add('text-emerald-400', 'font-semibold');
+        document.getElementById('nav-library').classList.remove('text-slate-400');
+      }
+      updateHUD();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 6. GAMEPLAY ENGINE & MODES
+     *************************************************************************/
+    function startGameMode(mode) {
+      if (userState.hearts <= 0) {
+        openRefillModal();
+        return;
+      }
+
+      playTone('tap');
+      const diff = userState.difficulty || 'basic';
+      const pool = buildDynamicRoundQuestions(diff, mode);
+
+      session = {
+        mode,
+        questions: pool,
+        currentIndex: 0,
+        scoreXp: 0,
+        scoreCoins: 0,
+        correctCount: 0,
+        answered: false,
+        selectedWords: [],
+        timerInterval: null,
+        timeLeft: diff === 'basic' ? 45 : 35,
+        isMistakePractice: false
+      };
+
+      const labels = {
+        roleplay: diff === 'basic' ? 'Roleplay (বেসিক)' : 'Roleplay & Situations',
+        builder: diff === 'basic' ? 'Sentence Builder (বেসিক)' : 'Speed Sentence Builder',
+        speak: diff === 'basic' ? 'Listen & Speak (বেসিক)' : 'Listen & Speak',
+        pattern: diff === 'basic' ? 'Pattern Drill (বেসিক)' : 'Pattern Drill'
+      };
+      document.getElementById('game-mode-label').textContent = labels[mode];
+      navigateTo('game');
+      renderQuestion();
+    }
+
+    function clearTimer() {
+      if (session.timerInterval) {
+        clearInterval(session.timerInterval);
+        session.timerInterval = null;
+      }
+    }
+
+    function startTimer(seconds) {
+      clearTimer();
+      session.timeLeft = seconds;
+      const pill = document.getElementById('game-timer-pill');
+      const val = document.getElementById('game-timer-val');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      val.textContent = `${session.timeLeft}s`;
+
+      session.timerInterval = setInterval(() => {
+        session.timeLeft -= 1;
+        val.textContent = `${session.timeLeft}s`;
+        if (session.timeLeft <= 0) {
+          clearTimer();
+          if (!session.answered) {
+            const q = session.questions[session.currentIndex];
+            handleAnswer(false, q.correctAnswer, q.explanation, 'সময় শেষ হয়ে গেছে!');
+          }
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      clearTimer();
+      session.answered = false;
+      session.selectedWords = [];
+
+      const total = session.questions.length;
+      const idx = session.currentIndex;
+      const q = session.questions[idx];
+
+      document.getElementById('game-step-label').textContent = `${idx + 1} / ${total}`;
+      document.getElementById('game-progress-bar').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      const timerPill = document.getElementById('game-timer-pill');
+      timerPill.classList.add('hidden');
+      timerPill.classList.remove('flex');
+
+      const stage = document.getElementById('game-stage');
+
+      // --- MODE 1: ROLEPLAY ---
+      if (session.mode === 'roleplay') {
+        const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${q.scenario}</span>
+              <button onclick="toggleHint('rp-hint')" class="text-xs text-gold-400 hover:underline font-bengali"><i class="fa-solid fa-language mr-1"></i>বাংলা অর্থ দেখুন</button>
+            </div>
+
+            <!-- NPC Dialogue Bubble -->
+            <div class="flex items-start gap-3 bg-navy-950/75 p-4 rounded-2xl border border-slate-700/80">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white text-lg shrink-0">
+                <i class="fa-solid ${q.npcAvatar}"></i>
+              </div>
+              <div class="flex-1 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-400">${q.npcName}</span>
+                  <button onclick="speakText('${q.npcLine.replace(/'/g, "\\'")}')" class="text-xs px-2.5 py-1 rounded-lg bg-navy-800 text-gold-300 hover:bg-navy-700">
+                    <i class="fa-solid fa-volume-high mr-1"></i> শুনুন
+                  </button>
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-white leading-snug">"${q.npcLine}"</p>
+                ${q.npcPhonetic ? `<p class="text-xs text-emerald-300/90 font-bengali">উচ্চারণ: ${q.npcPhonetic}</p>` : ''}
+                <p id="rp-hint" class="${userState.difficulty === 'basic' ? '' : 'hidden'} text-xs text-amber-200/90 font-bengali pt-1 border-t border-slate-800">অর্থ: ${q.npcBangla}</p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-gold-300 font-bengali pt-1">${q.promptBangla}</p>
+
+            <div class="space-y-2.5 pt-1">
+              ${shuffledOptions.map((opt, i) => `
+                <button onclick="selectRoleplayOption(this, ${opt.correct})" class="option-btn w-full text-left p-4 rounded-2xl bg-navy-800/90 hover:bg-navy-700 border border-slate-700 hover:border-emerald-400/50 transition flex items-center justify-between gap-3">
+                  <div class="space-y-0.5">
+                    <span class="block text-sm font-semibold text-white">${opt.text}</span>
+                    ${opt.phonetic ? `<span class="block text-[11px] text-slate-400 font-bengali">উচ্চারণ: ${opt.phonetic}</span>` : ''}
+                  </div>
+                  <span class="w-7 h-7 rounded-full bg-navy-950 text-xs font-bold text-slate-400 flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakText(q.npcLine, userState.difficulty === 'basic' ? 0.85 : 0.94), 300);
+      }
+
+      // --- MODE 2: SPEED SENTENCE BUILDER ---
+      else if (session.mode === 'builder') {
+        startTimer(userState.difficulty === 'basic' ? 45 : 35);
+        const scrambled = [...q.words].map((w, i) => ({ word: w, uid: i })).sort(() => Math.random() - 0.5);
+        session.scrambledPool = scrambled;
+
+        stage.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-bold text-gold-400 uppercase tracking-wider font-bengali">নিচের বাংলা বাক্যটি ইংরেজিতে সাজান:</span>
+              <h3 class="text-lg sm:text-xl font-bold text-white font-bengali mt-1">"${q.bangla}"</h3>
+              <p class="text-xs text-emerald-300 font-bengali mt-1"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> ${q.hint}</p>
+            </div>
+
+            <!-- Answer Drop Slot -->
+            <div id="builder-answer-box" class="min-h-[76px] p-3.5 rounded-2xl bg-navy-950/80 border-2 border-dashed border-slate-700 flex flex-wrap gap-2 items-center">
+              <span class="text-xs text-slate-500 font-bengali">নিচের শব্দগুলোতে ট্যাপ করে বাক্য তৈরি করুন...</span>
+            </div>
+
+            <!-- Scrambled Word Bank -->
+            <div id="builder-word-bank" class="flex flex-wrap gap-2.5 justify-center pt-2">
+              ${scrambled.map(item => `
+                <button id="tile-${item.uid}" onclick="toggleBuilderWord(${item.uid})" class="word-tile px-3.5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-sm font-semibold text-white">
+                  ${item.word}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="pt-3 flex justify-end">
+              <button id="btn-check-builder" onclick="checkBuilderAnswer()" class="btn-game px-6 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-navy-950 font-extrabold text-sm font-bengali">
+                উত্তর যাচাই করুন <i class="fa-solid fa-check ml-1"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- MODE 3: LISTEN & SPEAK (PRONUNCIATION) ---
+      else if (session.mode === 'speak') {
+        const hasSpeechRec = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+        stage.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-sky-400 uppercase tracking-wider font-bengali">বাক্যটি শুনুন এবং মুখে উচ্চারণ করুন</span>
+              <h3 class="text-lg sm:text-2xl font-extrabold text-white mt-2 leading-snug">"${q.english}"</h3>
+              <p class="text-xs sm:text-sm text-gold-300 font-bengali">${q.bangla}</p>
+              <p class="text-[11px] text-slate-400 font-bengali">উচ্চারণ: ${q.phonetic}</p>
+            </div>
+
+            <!-- Listen Controls -->
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="speakText('${q.english.replace(/'/g, "\\'")}', 0.95)" class="btn-game px-4 py-2.5 rounded-xl bg-navy-800 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-volume-high"></i> স্বাভাবিক গতি
+              </button>
+              <button onclick="speakText('${q.english.replace(/'/g, "\\'")}', 0.65)" class="btn-game px-4 py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-slate-300 text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-snail"></i> ধীরে শুনুন
+              </button>
+            </div>
+
+            <!-- Microphone Button -->
+            <div class="py-3 flex flex-col items-center justify-center space-y-3">
+              <button id="btn-mic" onclick="startVoiceRecognition()" class="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-2xl shadow-xl flex items-center justify-center transition-transform active:scale-95">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+              <p id="mic-status" class="text-xs text-slate-300 font-bengali">
+                ${hasSpeechRec ? 'মাইক্রোফোনে ট্যাপ করে ইংরেজি বাক্যটি বলুন' : 'আপনার ব্রাউজারে সরাসরি ভয়েস ইনপুট সীমিত—নিচের বাটনে ট্যাপ করে অনুশীলন সম্পন্ন করুন'}
+              </p>
+              <p id="spoken-transcript" class="text-xs font-semibold text-emerald-300 min-h-[18px]"></p>
+            </div>
+
+            <!-- Fallback Self-Practice Button -->
+            <div class="pt-1">
+              <button onclick="completeSpeakFallback()" class="text-xs text-slate-400 hover:text-white underline font-bengali">
+                এখন কথা বলতে পারছি না / মুখে বলেছি (পরবর্তী ধাপে যান)
+              </button>
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakText(q.english, 0.92), 300);
+      }
+
+      // --- MODE 4: PATTERN DRILL ---
+      else if (session.mode === 'pattern') {
+        const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="space-y-5">
+            <div class="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
+              <h4 class="text-sm font-bold text-purple-300">${q.patternTitle}</h4>
+              <p class="text-xs text-slate-300 font-bengali mt-1">${q.patternDesc}</p>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-gold-400 font-bengali mb-2">${q.promptBangla}</p>
+              <div class="p-4 rounded-2xl bg-navy-950/80 border border-slate-700 text-base sm:text-lg font-semibold text-white leading-relaxed">
+                ${q.sentenceBefore}
+                <span id="pattern-blank" class="inline-block min-w-[110px] px-3 py-0.5 mx-1 rounded-lg bg-navy-800 border-b-2 border-gold-400 text-gold-300 text-center">_____</span>
+                ${q.sentenceAfter}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              ${shuffled.map(opt => `
+                <button onclick="selectPatternOption(this, '${opt.replace(/'/g, "\\'")}')" class="btn-game p-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-sm font-bold text-white text-center">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // --- ROLEPLAY HANDLER ---
+    function selectRoleplayOption(btn, isCorrect) {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+      if (isCorrect) {
+        btn.classList.add('border-emerald-400', 'bg-emerald-950/60');
+      } else {
+        btn.classList.add('border-rose-500', 'bg-rose-950/60', 'animate-shake');
+      }
+      handleAnswer(isCorrect, q.correctAnswer, q.explanation);
+    }
+
+    // --- SENTENCE BUILDER HANDLERS ---
+    function toggleBuilderWord(uid) {
+      if (session.answered) return;
+      playTone('tap');
+      const idx = session.selectedWords.findIndex(w => w.uid === uid);
+      const tileBtn = document.getElementById(`tile-${uid}`);
+
+      if (idx > -1) {
+        session.selectedWords.splice(idx, 1);
+        tileBtn.classList.remove('opacity-30', 'pointer-events-none');
+      } else {
+        const item = session.scrambledPool.find(w => w.uid === uid);
+        session.selectedWords.push(item);
+        tileBtn.classList.add('opacity-30', 'pointer-events-none');
+      }
+      renderBuilderAnswerBox();
+    }
+
+    function renderBuilderAnswerBox() {
+      const box = document.getElementById('builder-answer-box');
+      if (session.selectedWords.length === 0) {
+        box.innerHTML = `<span class="text-xs text-slate-500 font-bengali">নিচের শব্দগুলোতে ট্যাপ করে বাক্য তৈরি করুন...</span>`;
+        return;
+      }
+      box.innerHTML = session.selectedWords.map(item => `
+        <button onclick="toggleBuilderWord(${item.uid})" class="word-tile px-3 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center gap-1.5">
+          ${item.word} <i class="fa-solid fa-xmark text-[10px] opacity-75"></i>
+        </button>
+      `).join('');
+    }
+
+    function checkBuilderAnswer() {
+      if (session.answered) return;
+      if (session.selectedWords.length === 0) {
+        showToast('প্রথমে শব্দগুলো সাজিয়ে নিন!');
+        return;
+      }
+      clearTimer();
+      const q = session.questions[session.currentIndex];
+      const built = session.selectedWords.map(w => w.word).join(' ').trim();
+      const isCorrect = built.toLowerCase() === q.correctAnswer.toLowerCase();
+      handleAnswer(isCorrect, q.correctAnswer, q.explanation);
+    }
+
+    // --- LISTEN & SPEAK HANDLERS ---
+    function startVoiceRecognition() {
+      if (session.answered) return;
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('এই ব্রাউজারে মাইক স্পিচ রিকগনিশন সাপোর্ট নেই। নিচের বাটন ব্যবহার করুন।');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('btn-mic');
+      const statusEl = document.getElementById('mic-status');
+      const transcriptEl = document.getElementById('spoken-transcript');
+
+      micBtn.classList.add('mic-listening', 'from-rose-500', 'to-red-600');
+      statusEl.textContent = 'শুনছি... এখন স্পষ্টভাবে ইংরেজি বাক্যটি বলুন';
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        transcriptEl.textContent = `আপনি বলেছেন: "${spoken}"`;
+
+        const q = session.questions[session.currentIndex];
+        const cleanSpoken = spoken.toLowerCase().replace(/[^a-z\s]/g, '');
+        const matchedKeywords = q.keywords.filter(kw => cleanSpoken.includes(kw));
+        const isPass = matchedKeywords.length >= Math.max(1, q.keywords.length - 1);
+
+        handleAnswer(isPass, q.english, q.explanation, isPass ? 'চমৎকার উচ্চারণ হয়েছে!' : 'আবার চেষ্টা করুন বা সঠিক উচ্চারণটি শুনে নিন');
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove('mic-listening', 'from-rose-500', 'to-red-600');
+        statusEl.textContent = 'ভয়েস শোনা যায়নি। মাইক পারমিশন চেক করুন অথবা নিচের বাটনে ট্যাপ করুন।';
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('mic-listening', 'from-rose-500', 'to-red-600');
+      };
+
+      recognition.start();
+    }
+
+    function completeSpeakFallback() {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      speakText(q.english);
+      handleAnswer(true, q.english, q.explanation, 'দারুণ প্র্যাকটিস!');
+    }
+
+    // --- PATTERN DRILL HANDLER ---
+    function selectPatternOption(btn, chosen) {
+      if (session.answered) return;
+      const q = session.questions[session.currentIndex];
+      const blank = document.getElementById('pattern-blank');
+      blank.textContent = chosen;
+      const isCorrect = chosen === q.correctAnswer;
+      if (isCorrect) {
+        blank.classList.replace('text-gold-300', 'text-emerald-300');
+      } else {
+        blank.classList.replace('text-gold-300', 'text-rose-400');
+      }
+      handleAnswer(isCorrect, q.fullSentence, q.explanation);
+    }
+
+    /*************************************************************************
+     * 7. UNIFIED ANSWER EVALUATION, REWARDS & MISTAKE BANK TRACKING
+     *************************************************************************/
+    function handleAnswer(isCorrect, correctSentence, explanation, customHeading = '') {
+      session.answered = true;
+      const q = session.questions[session.currentIndex];
+
+      const box = document.getElementById('feedback-box');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const ansEl = document.getElementById('feedback-correct-answer');
+      const expEl = document.getElementById('feedback-explanation');
+      const listenBtn = document.getElementById('btn-feedback-listen');
+
+      box.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500/50', 'bg-rose-950/90', 'border-rose-500/50');
+
+      if (isCorrect) {
+        playTone('correct');
+        session.correctCount += 1;
+        session.scoreXp += 15;
+        session.scoreCoins += 5;
+
+        userState.xp += 15;
+        userState.dailyXp += 15;
+        userState.coins += 5;
+
+        if (session.isMistakePractice) {
+          userState.mistakes = userState.mistakes.filter(m => m.id !== q.id);
         }
 
-        function deleteTableRow() {
-            if(!selectedTable) selectedTable = document.querySelector('#mainEditorArea table');
-            if(!selectedTable || selectedTable.rows.length <= 1) return;
-            selectedTable.deleteRow(-1);
+        box.classList.add('bg-emerald-950/90', 'border-emerald-500/50');
+        icon.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg shrink-0';
+        icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        title.className = 'font-bold text-base text-emerald-300 font-bengali';
+        title.textContent = customHeading || 'সঠিক উত্তর! (+15 XP, +5 কয়েন)';
+      } else {
+        playTone('wrong');
+        userState.hearts = Math.max(0, userState.hearts - 1);
+
+        if (!userState.mistakes.some(m => m.id === q.id)) {
+          userState.mistakes.unshift({
+            id: q.id,
+            mode: session.mode,
+            correctAnswer: correctSentence,
+            explanation: explanation,
+            bangla: q.bangla || q.promptBangla || ''
+          });
         }
 
-        function deleteTableColumn() {
-            if(!selectedTable) selectedTable = document.querySelector('#mainEditorArea table');
-            if(!selectedTable) return;
-            const rows = selectedTable.rows;
-            if(rows[0].cells.length <= 1) return;
-            for(let i=0; i<rows.length; i++) {
-                rows[i].deleteCell(-1);
-            }
-        }
+        box.classList.add('bg-rose-950/90', 'border-rose-500/50');
+        icon.className = 'w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg shrink-0';
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+        title.className = 'font-bold text-base text-rose-300 font-bengali';
+        title.textContent = customHeading || 'ভুল হয়েছে! মিস্টেক ব্যাংকে সেভ করা হলো';
+      }
 
-        // PERFECT PDF PRINT ENGINE
-        function triggerPrintPdf() {
-            document.querySelectorAll('.draggable-item').forEach(item => item.classList.remove('active'));
-            window.print();
-        }
-    </script>
+      ansEl.textContent = `সঠিক বাক্য: "${correctSentence}"`;
+      expEl.textContent = explanation;
+      listenBtn.onclick = () => speakText(correctSentence);
+
+      saveState();
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function nextQuestion() {
+      playTone('tap');
+      if (userState.hearts <= 0) {
+        openRefillModal();
+        return;
+      }
+
+      if (session.currentIndex + 1 < session.questions.length) {
+        session.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      clearTimer();
+      playTone('fanfare');
+      const total = session.questions.length;
+      const accuracy = Math.round((session.correctCount / total) * 100);
+
+      document.getElementById('sum-xp').textContent = `+${session.scoreXp}`;
+      document.getElementById('sum-coins').textContent = `+${session.scoreCoins}`;
+      document.getElementById('sum-accuracy').textContent = `${accuracy}%`;
+
+      document.getElementById('btn-play-again').onclick = () => startGameMode(session.mode);
+      navigateTo('summary');
+    }
+
+    /*************************************************************************
+     * 8. MISTAKE BANK LIBRARY & HEARTS REFILL MODAL
+     *************************************************************************/
+    function renderLibrary() {
+      const container = document.getElementById('mistake-list-container');
+      const btn = document.getElementById('btn-practice-mistakes');
+
+      if (userState.mistakes.length === 0) {
+        btn.classList.add('opacity-50', 'pointer-events-none');
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-navy-950/60 rounded-2xl border border-slate-800">
+            <i class="fa-solid fa-face-smile-beam text-4xl text-emerald-400 mb-2"></i>
+            <h3 class="text-base font-bold text-white font-bengali">কোনো ভুল জমে নেই!</h3>
+            <p class="text-xs text-slate-400 font-bengali mt-1">আপনি দারুণ করছেন। নতুন গেম মোড খেলে আরও স্পোকেন ইংরেজি শিখুন।</p>
+          </div>
+        `;
+        return;
+      }
+
+      btn.classList.remove('opacity-50', 'pointer-events-none');
+      container.innerHTML = userState.mistakes.map(item => `
+        <div class="p-4 rounded-2xl bg-navy-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">${item.mode}</span>
+            <p class="text-sm sm:text-base font-bold text-white">"${item.correctAnswer}"</p>
+            <p class="text-xs text-slate-300 font-bengali">${item.explanation}</p>
+          </div>
+          <button onclick="speakText('${item.correctAnswer.replace(/'/g, "\\'")}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/30 text-gold-300 text-xs font-semibold flex items-center gap-1.5 self-start sm:self-center">
+            <i class="fa-solid fa-volume-high"></i> শুনুন
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function practiceMistakes() {
+      if (userState.mistakes.length === 0) return;
+      const allQuestions = [
+        ...GAME_DATA.basic.roleplay.map(q => ({ ...q, _mode: 'roleplay' })),
+        ...GAME_DATA.basic.builder.map(q => ({ ...q, _mode: 'builder' })),
+        ...GAME_DATA.basic.speak.map(q => ({ ...q, _mode: 'speak' })),
+        ...GAME_DATA.basic.pattern.map(q => ({ ...q, _mode: 'pattern' })),
+        ...GAME_DATA.intermediate.roleplay.map(q => ({ ...q, _mode: 'roleplay' })),
+        ...GAME_DATA.intermediate.builder.map(q => ({ ...q, _mode: 'builder' })),
+        ...GAME_DATA.intermediate.speak.map(q => ({ ...q, _mode: 'speak' })),
+        ...GAME_DATA.intermediate.pattern.map(q => ({ ...q, _mode: 'pattern' }))
+      ];
+      const mistakeIds = new Set(userState.mistakes.map(m => m.id));
+      const matched = allQuestions.filter(q => mistakeIds.has(q.id));
+
+      if (matched.length === 0) return;
+      const targetMode = matched[0]._mode;
+      const modeQuestions = matched.filter(q => q._mode === targetMode);
+
+      session = {
+        mode: targetMode,
+        questions: modeQuestions,
+        currentIndex: 0,
+        scoreXp: 0,
+        scoreCoins: 0,
+        correctCount: 0,
+        answered: false,
+        selectedWords: [],
+        timerInterval: null,
+        timeLeft: 35,
+        isMistakePractice: true
+      };
+      document.getElementById('game-mode-label').textContent = 'Mistake Review';
+      navigateTo('game');
+      renderQuestion();
+    }
+
+    function openRefillModal() {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = 'লাইফ (Hearts) রিফিল';
+      document.getElementById('modal-body').textContent = `আপনার বর্তমান লাইফ: ${userState.hearts}/5। ৩০ গোল্ড কয়েন খরচ করে অথবা ফ্রি প্র্যাকটিস বোনাস নিয়ে ৫টি লাইফ পূর্ণ করতে পারেন।`;
+
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = `
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-navy-800 text-slate-300 text-xs font-bold font-bengali">বন্ধ করুন</button>
+        <button onclick="refillHearts()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold font-bengali">
+          ${userState.coins >= 30 ? '৩০ কয়েনে রিফিল' : 'ফ্রি রিফিল (+5 ❤️)'}
+        </button>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function refillHearts() {
+      if (userState.coins >= 30) {
+        userState.coins -= 30;
+      }
+      userState.hearts = 5;
+      saveState();
+      closeModal();
+      playTone('correct');
+      showToast('৫টি লাইফ রিফিল হয়েছে! খেলা চালিয়ে যান।');
+    }
+
+    function confirmExitGame() {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = 'খেলা থেকে বের হবেন?';
+      document.getElementById('modal-body').textContent = 'এখন বের হলে চলমান রাউন্ডের অগ্রগতি বাতিল হবে।';
+      document.getElementById('modal-actions').innerHTML = `
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-navy-800 text-slate-300 text-xs font-bold font-bengali">খেলতে থাকুন</button>
+        <button onclick="closeModal(); navigateTo('dashboard');" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold font-bengali">হোমে যান</button>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHUD();
+      if ('speechSynthesis' in window) {
+        loadAvailableVoices();
+        setTimeout(loadAvailableVoices, 300);
+        setTimeout(loadAvailableVoices, 1000);
+      }
+    });
+  </script>
 </body>
 </html>
